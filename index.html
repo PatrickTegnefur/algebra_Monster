@@ -120,6 +120,35 @@
     overflow: hidden;
   }
 
+  /* Featured card spans both columns */
+  .mode-card.featured {
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    align-items: center;
+    gap: 0 20px;
+    padding: 24px 28px;
+  }
+
+  .mode-card.featured .mode-icon  { margin-bottom: 0; font-size: 40px; }
+  .mode-card.featured .mode-body  { display: flex; flex-direction: column; gap: 4px; }
+  .mode-card.featured .mode-title { font-size: 1.25rem; margin-bottom: 2px; }
+  .mode-card.featured .mode-desc  { font-size: .95rem; }
+  .mode-card.featured .mode-tag   { margin-top: 6px; align-self: flex-start; }
+  .mode-card.featured .mode-arrow {
+    font-size: 1.5rem;
+    color: var(--card-color, var(--accent));
+    opacity: .5;
+    transition: opacity .25s, transform .25s;
+  }
+  .mode-card.featured:hover .mode-arrow { opacity: 1; transform: translateX(4px); }
+
+  @media(max-width:600px){
+    .modes-grid { grid-template-columns: 1fr; }
+    .mode-card.featured { grid-template-columns: auto 1fr; }
+    .mode-card.featured .mode-arrow { display: none; }
+  }
+
   .mode-card::before {
     content: '';
     position: absolute;
@@ -898,41 +927,52 @@
     width: 100%;
     border-collapse: collapse;
     font-family: 'DM Mono', monospace;
-    margin-bottom: 20px;
+    margin-bottom: 0;
+    table-layout: fixed;
   }
 
   .expr-table th {
     background: var(--surface2);
     color: var(--text-muted);
     font-family: 'DM Sans', sans-serif;
-    font-size: .82rem;
+    font-size: .78rem;
     letter-spacing: .06em;
     text-transform: uppercase;
-    padding: 10px 14px;
+    padding: 7px 6px;
     text-align: center;
     border: 1px solid var(--border);
   }
+
+  .th-n   { width: 42px; }
+  .th-res { width: 80px; }
+  /* th-expr takes the remainder — middle column is exactly as wide as it needs to be */
+  .th-sub { font-weight: 400; text-transform: none; letter-spacing: 0; opacity: .55; }
 
   .expr-table td {
     border: 1px solid var(--border);
     padding: 0;
     text-align: center;
     vertical-align: middle;
+    overflow: hidden;
   }
 
+  /* n=0 row: subtle yellow tint to signal "F₀" */
+  .row-zero td { background: rgba(240,192,64,.04); }
+  .row-zero .td-n { color: var(--accent); }
+
   .expr-table .td-n {
-    width: 52px;
-    font-size: 1.05rem;
+    width: 42px;
+    font-size: 1rem;
     color: var(--text-muted);
-    padding: 10px 0;
+    padding: 5px 0;
   }
 
   .expr-table .td-result {
     width: 80px;
-    font-size: 1.15rem;
+    font-size: 1rem;
     color: var(--text);
     font-weight: 500;
-    padding: 10px 0;
+    padding: 5px 0;
   }
 
   .expr-table .td-result.n-row {
@@ -940,14 +980,53 @@
     background: rgba(91,200,175,.06);
   }
 
-  /* The formula expression cell: d · n ± F₀ */
+  /* The formula expression cell */
   .expr-cell {
     display: flex;
     align-items: center;
     justify-content: center;
-    gap: 6px;
-    padding: 8px 10px;
-    flex-wrap: wrap;
+    gap: 3px;
+    padding: 4px 4px;
+    flex-wrap: nowrap;
+    white-space: nowrap;
+  }
+
+  /* The fixed n digit inside the expression */
+  .expr-n-fixed {
+    font-family: 'DM Mono', monospace;
+    font-size: .95rem;
+    color: var(--text);
+    min-width: 12px;
+    text-align: center;
+    flex-shrink: 0;
+  }
+
+  /* n-column for abstract row */
+  .td-n-abstract {
+    color: var(--accent2) !important;
+    font-style: italic;
+    font-size: 1.1rem;
+  }
+
+  /* Card wrapper so table pops against dark background */
+  .expr-table-wrap {
+    background: var(--surface);
+    border: 1px solid rgba(255,255,255,.07);
+    border-radius: 14px;
+    overflow: hidden;
+    box-shadow: 0 2px 16px rgba(0,0,0,.25);
+    margin-bottom: 18px;
+  }
+
+  /* Dimmed placeholder expression in n=0 cell */
+  .expr-cell-dim {
+    font-family: 'DM Mono', monospace;
+    font-size: .82rem;
+    color: var(--text-dim);
+    gap: 3px;
+    opacity: .4;
+    padding: 0 6px;
+    letter-spacing: .01em;
   }
 
   .expr-op {
@@ -957,18 +1036,19 @@
 
   /* Shared input style for table cells */
   .expr-inp {
-    width: 58px;
-    height: 42px;
+    width: 44px;
+    height: 34px;
     background: var(--surface2);
     border: 2px solid var(--border);
     color: var(--text);
     font-family: 'DM Mono', monospace;
-    font-size: 1.05rem;
+    font-size: .95rem;
     text-align: center;
-    border-radius: 8px;
+    border-radius: 6px;
     outline: none;
     transition: border-color .2s, background .2s;
     -moz-appearance: textfield;
+    flex-shrink: 0;
   }
   .expr-inp::-webkit-inner-spin-button,
   .expr-inp::-webkit-outer-spin-button { -webkit-appearance: none; }
@@ -993,12 +1073,13 @@
     border: 1px solid var(--border);
     color: var(--text-muted);
     font-family: 'DM Mono', monospace;
-    font-size: .95rem;
-    width: 36px; height: 36px;
-    border-radius: 8px;
+    font-size: .85rem;
+    width: 26px; height: 26px;
+    border-radius: 6px;
     cursor: pointer;
     transition: all .2s;
     display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
   }
   .sign-toggle:hover { border-color: var(--accent); color: var(--accent); }
   .sign-toggle.neg   { background: rgba(224,112,112,.1); border-color: var(--accent3); color: var(--accent3); }
@@ -1045,6 +1126,21 @@
   }
 
   .tbl-ctrl-label small { font-size: .78rem; color: var(--text-dim); display: block; }
+
+  /* Table screen — narrower and more compact than other screens */
+  #screen-table {
+    max-width: 580px;
+  }
+
+  #screen-table .sequence-box {
+    padding: 16px 14px;
+    margin-bottom: 16px;
+  }
+
+  #screen-table .formula-card {
+    padding: 18px 18px 16px;
+    margin-bottom: 16px;
+  }
 
   /* Scrollbar */
   ::-webkit-scrollbar { width: 6px; height: 6px; }
@@ -1097,11 +1193,14 @@
       <span class="mode-tag">Nivå 3 · Nyckelkompetens</span>
     </div>
 
-    <div class="mode-card" style="--card-color:#a78bfa" onclick="startMode('table')">
+    <div class="mode-card featured" style="--card-color:#a78bfa" onclick="startMode('table')">
       <span class="mode-icon">📊</span>
-      <div class="mode-title">Teckna uttrycket</div>
-      <div class="mode-desc">Fyll i en tabell rad för rad — hitta d och F₀, bygg beräkningskolumnen och teckna den generella formeln.</div>
-      <span class="mode-tag">Nivå 1–3 · Nytt</span>
+      <div class="mode-body">
+        <div class="mode-title">Teckna uttrycket</div>
+        <div class="mode-desc">Fyll i en tabell rad för rad — hitta d och F₀, bygg beräkningskolumnen och teckna den generella formeln.</div>
+        <span class="mode-tag">Nivå 1–3 · Nytt</span>
+      </div>
+      <span class="mode-arrow">→</span>
     </div>
   </div>
 </div>
@@ -2773,7 +2872,8 @@ function generateTable() {
   // Show figure canvases for level 3
   if (s.level === 3 && figTask) {
     figBox.style.display = '';
-    document.getElementById('tbl-fig-label').textContent = figTask.name + ' — Figur 1 · Figur 2 · Figur 3 · Figur 4';
+    document.getElementById('tbl-fig-label').textContent = '';
+    document.getElementById('tbl-fig-label').style.display = 'none';
     const canvasRow = document.getElementById('tbl-canvases');
     canvasRow.innerHTML = '';
     for (let n = 1; n <= 4; n++) {
@@ -2789,10 +2889,10 @@ function generateTable() {
     }, 0);
   }
 
-  // Show talföljd for levels 1-2
+  // Show talföljd for levels 1-2 — clean, no label
   if (s.level < 3) {
     seqBox.style.display = '';
-    seqBox.innerHTML = '<div class="sequence-label">Talföljden</div><div class="sequence-items" id="tbl-seq-items"></div>';
+    seqBox.innerHTML = '<div class="sequence-items" id="tbl-seq-items" style="justify-content:center"></div>';
     const items = document.getElementById('tbl-seq-items');
     terms.forEach((t, i) => {
       if (i > 0) { const a = document.createElement('div'); a.className='seq-arrow'; a.style.flexShrink='0'; a.textContent='→'; items.appendChild(a); }
@@ -2814,88 +2914,93 @@ function buildTableWorkArea(c, level) {
   const signChar = c.f0 >= 0 ? '+' : '−';
 
   const prompt = level === 3
-    ? `<div class="sequence-label" style="text-align:left;margin-bottom:16px">Räkna antalet delar per figur och fyll i beräkningskolumnen — en rad i taget.</div>`
-    : `<div class="sequence-label" style="text-align:left;margin-bottom:16px">Fyll i beräkningskolumnen rad för rad. Vad multipliceras med figurens nummer, och vad korrigeras?</div>`;
+    ? `<div class="sequence-label" style="text-align:left;margin-bottom:12px">Räkna antalet delar per figur — fyll i beräkning och resultat.</div>`
+    : `<div class="sequence-label" style="text-align:left;margin-bottom:12px">Fyll i beräkningskolumnen och resultatet rad för rad.</div>`;
 
-  // Table rows n=1..4: result is given, expression is inputs
-  let rows = '';
-  [1, 2, 3, 4].forEach(n => {
-    const result = c.f0 + c.d * n;
-    rows += `
-      <tr id="tbl-row-${n}">
-        <td class="td-n">${n}</td>
-        <td>
-          <div class="expr-cell">
-            <input type="number" class="expr-inp tbl-d-cell" id="tbl-d-${n}" placeholder="?" autocomplete="off" data-n="${n}">
-            <span class="expr-op">·</span>
-            <span class="expr-op td-n" style="font-size:1.1rem;color:var(--text)">${n}</span>
-            <button class="sign-toggle" id="tbl-sign-${n}" onclick="toggleRowSign(${n})" tabindex="-1">+</button>
-            <input type="number" class="expr-inp tbl-f0-cell" id="tbl-f0-${n}" placeholder="?" autocomplete="off" data-n="${n}">
-          </div>
-        </td>
-        <td class="td-result" id="tbl-res-${n}">${result}</td>
-      </tr>`;
-  });
+  // Build each row
+  const makeRow = (n) => {
+    const isAbstract = n === 'n';
+    const isZero     = n === 0;
 
-  // Abstract n-row — two text inputs for the expression d·n ± F₀
-  rows += `
-    <tr class="n-abstract">
-      <td class="td-n" style="color:var(--accent2);font-style:italic;font-size:1.1rem">n</td>
-      <td>
-        <div class="expr-cell">
-          <input type="number" class="expr-inp tbl-d-cell" id="tbl-d-n" placeholder="?" autocomplete="off">
-          <span class="expr-op">·</span>
-          <span class="expr-op" style="font-family:'DM Mono',monospace;font-size:1.05rem;color:var(--accent2)">n</span>
-          <button class="sign-toggle" id="tbl-sign-n" onclick="toggleRowSign('n')" tabindex="-1">+</button>
-          <input type="number" class="expr-inp tbl-f0-cell" id="tbl-f0-n" placeholder="?" autocomplete="off">
-        </div>
-      </td>
-      <td class="td-result n-row">F<sub>n</sub></td>
-    </tr>`;
+    const nCell = isAbstract
+      ? `<td class="td-n td-n-abstract">n</td>`
+      : `<td class="td-n${isZero ? ' td-n-zero' : ''}">${n}</td>`;
+
+    // Beräkning cell
+    // n=0: d·0 + F₀ — show inputs but with fixed '0' and '+' (no sign toggle)
+    const exprCell = isZero
+      ? `<td class="td-expr"><div class="expr-cell">
+           <input type="number" class="expr-inp tbl-d-cell" id="tbl-d-0" placeholder="d" autocomplete="off">
+           <span class="expr-op">·</span>
+           <span class="expr-n-fixed">0</span>
+           <span class="expr-op" style="min-width:22px;text-align:center">+</span>
+           <input type="number" class="expr-inp tbl-f0-cell" id="tbl-f0-0" placeholder="F₀" autocomplete="off">
+         </div></td>`
+      : `<td class="td-expr"><div class="expr-cell">
+           <input type="number" class="expr-inp tbl-d-cell" id="tbl-d-${n}" placeholder="d" autocomplete="off">
+           <span class="expr-op">·</span>
+           <span class="expr-n-fixed"${isAbstract ? ' style="color:var(--accent2)"' : ''}>${n}</span>
+           <button class="sign-toggle" id="tbl-sign-${n}" onclick="toggleRowSign('${n}')" tabindex="-1">+</button>
+           <input type="number" class="expr-inp tbl-f0-cell" id="tbl-f0-${n}" placeholder="F₀" autocomplete="off">
+         </div></td>`;
+
+    // Resultat cell — Fₙ label for abstract row, input for all others
+    const resCell = isAbstract
+      ? `<td class="td-result n-row">F<sub>n</sub></td>`
+      : `<td class="td-result"><input type="number" class="expr-inp tbl-res-cell" id="tbl-res-${n}" placeholder="?" autocomplete="off"></td>`;
+
+    const trClass = isZero ? ' class="row-zero"' : isAbstract ? ' class="n-abstract"' : '';
+    return `<tr id="tbl-row-${n}"${trClass}>${nCell}${exprCell}${resCell}</tr>`;
+  };
+
+  const rows = [0, 1, 2, 3, 4, 'n'].map(makeRow).join('');
 
   const table = `
-    <table class="expr-table">
-      <thead><tr>
-        <th style="width:52px">n</th>
-        <th>Beräkning</th>
-        <th style="width:90px">Resultat</th>
-      </tr></thead>
-      <tbody>${rows}</tbody>
-    </table>`;
+    <div class="expr-table-wrap">
+      <table class="expr-table">
+        <thead><tr>
+          <th class="th-n">n</th>
+          <th class="th-expr">Beräkning <span class="th-sub">d · n ± F₀</span></th>
+          <th class="th-res">Resultat</th>
+        </tr></thead>
+        <tbody>${rows}</tbody>
+      </table>
+    </div>`;
 
   const checkBtn = `
-    <div class="frm-buttons" style="margin-top:4px">
-      <button class="btn-check" onclick="checkTable()">Kontrollera ✓</button>
+    <div class="frm-buttons" style="margin-top:12px">
+      <button class="btn-check" id="tbl-check-btn" onclick="checkTable()">Kontrollera ✓</button>
+      <button class="btn-next" onclick="generateTable()">Ny uppgift ↻</button>
       <button class="btn-hint" onclick="toggleHint('tbl-hint')">💡 Hjälp</button>
     </div>
     <div class="formula-hint" id="tbl-hint">
-      d = ${c.d}&nbsp;&nbsp;·&nbsp;&nbsp;F₀ = ${c.f0}<br>
-      Kontrollera: d · 1 ${signChar} ${absF0} = ${c.f0 + c.d}<br>
+      d = ${c.d} &nbsp;·&nbsp; F₀ = ${c.f0}<br>
+      n=0 → F₀ = ${c.f0} &nbsp;·&nbsp; n=1 → ${c.d} ${signChar} ${absF0} = ${c.f0 + c.d}<br>
       Generell formel: F<sub>n</sub> = ${c.d} · n ${signChar} ${absF0}
     </div>
     <div class="expr-formula-reveal" id="tbl-formula-reveal"></div>`;
 
   area.innerHTML = prompt + table + checkBtn;
+  area.dataset.solved = '0';
 
-  // Focus first input, wire Enter to advance to next row
-  const allInputs = area.querySelectorAll('.expr-inp');
+  const allInputs = [...area.querySelectorAll('.expr-inp')];
   allInputs.forEach((inp, idx) => {
     inp.addEventListener('keydown', e => {
       if (e.key === 'Enter') {
+        if (area.dataset.solved === '1') { generateTable(); return; }
         const next = allInputs[idx + 1];
-        if (next) next.focus();
-        else checkTable();
+        if (next) next.focus(); else checkTable();
       }
     });
   });
-  setTimeout(() => area.querySelector('#tbl-d-1')?.focus(), 80);
+  setTimeout(() => area.querySelector('#tbl-res-0')?.focus(), 80);
 }
 
 // Per-row sign state: keys '1','2','3','4','n'
 let rowSigns = {};
 
 function initRowSigns() {
-  rowSigns = { 1: true, 2: true, 3: true, 4: true, n: true };
+  rowSigns = { 0: true, 1: true, 2: true, 3: true, 4: true, n: true };
 }
 
 function toggleRowSign(n) {
@@ -2911,61 +3016,132 @@ function checkTable() {
   const s = state.tbl;
   const c = s.current;
   if (!c) return;
-  s.total++;
 
-  let allOk = true;
+  // Check a numeric row (n=0..4): validates expr fields AND result field
+  const checkNumRow = (n) => {
+    const resInp = document.getElementById('tbl-res-' + n);
+    const expectedRes = c.f0 + c.d * n;
 
-  const checkRow = (n) => {
+    if (n === 0) {
+      // n=0: d·0 + F₀ = F₀ — d input, F₀ input, result input
+      const dInp0  = document.getElementById('tbl-d-0');
+      const f0Inp0 = document.getElementById('tbl-f0-0');
+      const dVal0  = dInp0  && dInp0.value  !== '' ? parseInt(dInp0.value)  : NaN;
+      const f0Val0 = f0Inp0 && f0Inp0.value !== '' ? parseInt(f0Inp0.value) : NaN;
+      const resVal0 = resInp && resInp.value !== '' ? parseInt(resInp.value) : NaN;
+      if (isNaN(dVal0) && isNaN(f0Val0) && isNaN(resVal0)) {
+        if (dInp0)  dInp0.className  = 'expr-inp tbl-d-cell';
+        if (f0Inp0) f0Inp0.className = 'expr-inp tbl-f0-cell';
+        if (resInp) resInp.className = 'expr-inp tbl-res-cell';
+        return 'empty';
+      }
+      const dOk0   = dVal0  === c.d;
+      const f0Ok0  = f0Val0 === c.f0;
+      const resOk0 = resVal0 === c.f0;  // result for n=0 is F₀
+      if (dInp0)  dInp0.className  = 'expr-inp tbl-d-cell'   + (isNaN(dVal0)  ? '' : dOk0  ? ' ok' : ' bad');
+      if (f0Inp0) f0Inp0.className = 'expr-inp tbl-f0-cell'  + (isNaN(f0Val0) ? '' : f0Ok0 ? ' ok' : ' bad');
+      if (resInp) resInp.className = 'expr-inp tbl-res-cell' + (isNaN(resVal0)? '' : resOk0 ? ' ok' : ' bad');
+      return (dOk0 && f0Ok0 && resOk0) ? 'ok' : 'bad';
+    }
+
     const dInp  = document.getElementById('tbl-d-'  + n);
     const f0Inp = document.getElementById('tbl-f0-' + n);
-    if (!dInp || !f0Inp) return false;
+    if (!dInp || !f0Inp || !resInp) return 'empty';
 
     const dVal  = dInp.value  !== '' ? parseInt(dInp.value)  : NaN;
     const f0Raw = f0Inp.value !== '' ? parseInt(f0Inp.value) : NaN;
-    const sign  = rowSigns[n] !== false; // true = +, false = −
+    const resVal = resInp.value !== '' ? parseInt(resInp.value) : NaN;
+
+    // All three empty → skip
+    if (isNaN(dVal) && isNaN(f0Raw) && isNaN(resVal)) {
+      dInp.className  = 'expr-inp tbl-d-cell';
+      f0Inp.className = 'expr-inp tbl-f0-cell';
+      resInp.className = 'expr-inp tbl-res-cell';
+      return 'empty';
+    }
+
+    const sign  = rowSigns[n] !== false;
     const f0Val = sign ? f0Raw : -f0Raw;
+    const dOk   = dVal  === c.d;
+    const f0Ok  = f0Val === c.f0;
+    const resOk = resVal === expectedRes;
 
-    const dOk  = dVal  === c.d;
-    const f0Ok = f0Val === c.f0;
-    const rowOk = dOk && f0Ok;
-
-    dInp.className  = 'expr-inp tbl-d-cell'  + (isNaN(dVal)  ? '' : dOk  ? ' ok' : ' bad');
-    f0Inp.className = 'expr-inp tbl-f0-cell' + (isNaN(f0Raw) ? '' : f0Ok ? ' ok' : ' bad');
-    return rowOk;
+    dInp.className   = 'expr-inp tbl-d-cell'   + (isNaN(dVal)   ? '' : dOk  ? ' ok' : ' bad');
+    f0Inp.className  = 'expr-inp tbl-f0-cell'  + (isNaN(f0Raw)  ? '' : f0Ok ? ' ok' : ' bad');
+    resInp.className = 'expr-inp tbl-res-cell' + (isNaN(resVal) ? '' : resOk ? ' ok' : ' bad');
+    return (dOk && f0Ok && resOk) ? 'ok' : 'bad';
   };
 
-  [1, 2, 3, 4, 'n'].forEach(n => {
-    if (!checkRow(n)) allOk = false;
-  });
-
-  if (allOk) {
-    s.correct++;
-    updateStats('tbl');
-
-    const absF0  = Math.abs(c.f0);
-    const signCh = c.f0 >= 0 ? '+' : '−';
-    const reveal = document.getElementById('tbl-formula-reveal');
-    reveal.innerHTML = `✓ &nbsp; F<sub>n</sub> = ${c.d} · n ${signCh} ${absF0}`;
-    reveal.classList.add('show');
-
-    showFeedback('tbl-feedback',
-      `✓ Perfekt! d = ${c.d}, F₀ = ${c.f0} → F<sub>n</sub> = ${c.d} · n ${signCh} ${absF0}`, true);
-
-    if (s.correct % 3 === 0) {
-      setTimeout(() => celebrate(`${s.correct} rätt i Teckna uttrycket!`, `${s.correct} / ${s.total}`, generateTable), 700);
-    } else {
-      setTimeout(() => {
-        document.getElementById('tbl-feedback').className = 'feedback';
-        initRowSigns();
-        generateTable();
-      }, 2400);
+  // Check abstract n-row: only expr fields
+  const checkAbstractRow = () => {
+    const dInp  = document.getElementById('tbl-d-n');
+    const f0Inp = document.getElementById('tbl-f0-n');
+    if (!dInp || !f0Inp) return 'empty';
+    const dVal  = dInp.value  !== '' ? parseInt(dInp.value)  : NaN;
+    const f0Raw = f0Inp.value !== '' ? parseInt(f0Inp.value) : NaN;
+    if (isNaN(dVal) && isNaN(f0Raw)) {
+      dInp.className  = 'expr-inp tbl-d-cell';
+      f0Inp.className = 'expr-inp tbl-f0-cell';
+      return 'empty';
     }
-  } else {
+    const sign  = rowSigns['n'] !== false;
+    const f0Val = sign ? f0Raw : -f0Raw;
+    const dOk   = dVal  === c.d;
+    const f0Ok  = f0Val === c.f0;
+    dInp.className  = 'expr-inp tbl-d-cell'  + (isNaN(dVal)  ? '' : dOk  ? ' ok' : ' bad');
+    f0Inp.className = 'expr-inp tbl-f0-cell' + (isNaN(f0Raw) ? '' : f0Ok ? ' ok' : ' bad');
+    return (dOk && f0Ok) ? 'ok' : 'bad';
+  };
+
+  const numResults  = [0, 1, 2, 3, 4].map(n => ({ n, res: checkNumRow(n) }));
+  const abstResult  = { n: 'n', res: checkAbstractRow() };
+  const allResults  = [...numResults, abstResult];
+  const attempted   = allResults.filter(r => r.res !== 'empty');
+
+  if (attempted.length === 0) {
+    showFeedback('tbl-feedback', 'Fyll i minst en rad för att kontrollera.', false);
+    return;
+  }
+
+  const anyBad  = attempted.some(r => r.res === 'bad');
+  const allSix  = allResults.every(r => r.res === 'ok');
+
+  s.total++;
+
+  if (anyBad) {
     updateStats('tbl');
-    showFeedback('tbl-feedback', 'Inte alla rader stämmer — kontrollera de röda fälten.', false);
+    showFeedback('tbl-feedback', 'Inte rätt — de röda fälten stämmer inte.', false);
+    return;
+  }
+
+  if (!allSix) {
+    showFeedback('tbl-feedback', '✓ De ifyllda raderna stämmer! Fyll i resten för att slutföra.', true);
+    return;
+  }
+
+  // All six correct!
+  s.correct++;
+  updateStats('tbl');
+
+  const absF0  = Math.abs(c.f0);
+  const signCh = c.f0 >= 0 ? '+' : '−';
+  const reveal = document.getElementById('tbl-formula-reveal');
+  reveal.innerHTML = `✓ &nbsp; F<sub>n</sub> = ${c.d} · n ${signCh} ${absF0}`;
+  reveal.classList.add('show');
+
+  const area = document.getElementById('tbl-work-area');
+  if (area) area.dataset.solved = '1';
+
+  const btn = document.getElementById('tbl-check-btn');
+  if (btn) { btn.textContent = 'Nästa uppgift →'; btn.onclick = generateTable; }
+
+  showFeedback('tbl-feedback',
+    `✓ Perfekt! d = ${c.d}, F₀ = ${c.f0} → F<sub>n</sub> = ${c.d} · n ${signCh} ${absF0}`, true);
+
+  if (s.correct % 3 === 0) {
+    setTimeout(() => celebrate(`${s.correct} rätt i Teckna uttrycket!`, `${s.correct} / ${s.total}`, generateTable), 700);
   }
 }
-
 /* ── Mini-calculator ── */
 let calcVal = '', calcPrev = '', calcOp = '', calcFresh = false;
 
