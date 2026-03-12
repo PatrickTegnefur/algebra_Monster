@@ -1,0 +1,3034 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Aritmetiska Talföljder</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Mono:wght@400;500&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0f1117;
+    --surface: #181c27;
+    --surface2: #1e2435;
+    --border: #2a3045;
+    --accent: #f0c040;
+    --accent2: #5bc8af;
+    --accent3: #e07070;
+    --accent4: #7eb3f5;
+    --text: #eceef5;
+    --text-muted: #9aa3b8;
+    --text-dim: #627088;
+    --radius: 12px;
+    --radius-lg: 20px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 18px;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* ── Background grid ── */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(240,192,64,.04) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(240,192,64,.04) 1px, transparent 1px);
+    background-size: 48px 48px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* ── HOME SCREEN ── */
+  #home-screen {
+    position: relative;
+    z-index: 1;
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 60px 24px 80px;
+  }
+
+  .hero {
+    text-align: center;
+    margin-bottom: 64px;
+  }
+
+  .hero-icon {
+    font-size: 56px;
+    display: block;
+    margin-bottom: 20px;
+    animation: float 3s ease-in-out infinite;
+  }
+
+  @keyframes float {
+    0%,100%{transform:translateY(0)} 50%{transform:translateY(-8px)}
+  }
+
+  .hero h1 {
+    font-family: 'DM Serif Display', serif;
+    font-size: clamp(2.2rem, 5vw, 3.4rem);
+    color: var(--accent);
+    line-height: 1.1;
+    margin-bottom: 16px;
+  }
+
+  .hero p {
+    color: var(--text-muted);
+    font-size: 1.05rem;
+    max-width: 560px;
+    margin: 0 auto 8px;
+    line-height: 1.7;
+  }
+
+  .formula-pill {
+    display: inline-block;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 50px;
+    padding: 8px 20px;
+    font-family: 'DM Mono', monospace;
+    font-size: .9rem;
+    color: var(--accent2);
+    margin-top: 16px;
+  }
+
+  /* Mode cards */
+  .modes-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+    margin-bottom: 40px;
+  }
+
+  @media(max-width:600px){ .modes-grid { grid-template-columns: 1fr; } }
+
+  .mode-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 28px 24px;
+    cursor: pointer;
+    transition: all .25s;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .mode-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 3px;
+    background: var(--card-color, var(--accent));
+    opacity: 0;
+    transition: opacity .25s;
+  }
+
+  .mode-card:hover {
+    border-color: var(--card-color, var(--accent));
+    transform: translateY(-3px);
+    box-shadow: 0 8px 32px rgba(0,0,0,.4);
+  }
+
+  .mode-card:hover::before { opacity: 1; }
+
+  .mode-icon { font-size: 36px; margin-bottom: 12px; display: block; }
+  .mode-title { font-family: 'DM Serif Display', serif; font-size: 1.3rem; margin-bottom: 6px; }
+  .mode-desc { color: var(--text-muted); font-size: 1rem; line-height: 1.6; }
+  .mode-tag {
+    display: inline-block;
+    margin-top: 12px;
+    font-size: .8rem;
+    font-family: 'DM Mono', monospace;
+    padding: 3px 10px;
+    border-radius: 20px;
+    background: rgba(255,255,255,.06);
+    color: var(--text-muted);
+  }
+
+  /* ── SCREEN WRAPPER ── */
+  .screen {
+    display: none;
+    position: relative;
+    z-index: 1;
+    max-width: 860px;
+    margin: 0 auto;
+    padding: 32px 20px 80px;
+  }
+
+  .screen.active { display: block; }
+
+  /* Top nav */
+  .top-nav {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin-bottom: 32px;
+  }
+
+  .btn-back {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    color: var(--text-muted);
+    padding: 8px 16px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 1rem;
+    transition: all .2s;
+  }
+  .btn-back:hover { color: var(--text); border-color: var(--accent); }
+
+  .screen-title {
+    font-family: 'DM Serif Display', serif;
+    font-size: 1.5rem;
+    color: var(--accent);
+  }
+
+  /* Stats bar */
+  .stats-bar {
+    display: flex;
+    gap: 12px;
+    margin-bottom: 28px;
+    flex-wrap: wrap;
+  }
+
+  .stat-chip {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 50px;
+    padding: 6px 16px;
+    font-family: 'DM Mono', monospace;
+    font-size: 1rem;
+  }
+
+  .stat-chip span { color: var(--accent); font-weight: 600; }
+
+  /* ── SEQUENCE DISPLAY ── */
+  .sequence-box {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 28px 20px;
+    margin-bottom: 24px;
+    text-align: center;
+    overflow-x: auto;
+  }
+
+  .sequence-label {
+    font-size: .95rem;
+    font-family: 'DM Mono', monospace;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: .1em;
+    margin-bottom: 20px;
+    white-space: nowrap;
+  }
+
+  .sequence-items {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin-bottom: 20px;
+    white-space: nowrap;
+  }
+
+  .seq-term {
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    flex-shrink: 0;
+  }
+
+  .seq-val {
+    width: 68px; height: 68px;
+    border-radius: 12px;
+    background: var(--surface2);
+    border: 2px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'DM Mono', monospace;
+    font-size: 1.45rem;
+    font-weight: 500;
+    transition: all .3s;
+  }
+
+  .seq-val.gap {
+    background: rgba(240,192,64,.08);
+    border: 2px dashed var(--accent);
+    color: var(--accent);
+    font-size: .85rem;
+    padding: 0;
+  }
+
+  .seq-val.future {
+    background: rgba(91,200,175,.08);
+    border: 2px dashed var(--accent2);
+    color: var(--accent2);
+    font-size: .85rem;
+    padding: 0;
+  }
+
+  /* Target box — the one we're solving for — bigger and bolder */
+  .seq-val.target {
+    width: 80px; height: 80px;
+    background: rgba(91,200,175,.13);
+    border: 2.5px solid var(--accent2);
+    color: var(--accent2);
+    font-size: 1.5rem;
+    box-shadow: 0 0 0 4px rgba(91,200,175,.12), 0 4px 20px rgba(91,200,175,.15);
+    border-radius: 14px;
+  }
+
+  .seq-val.target input.inline-inp {
+    color: var(--accent2);
+    font-size: 1.35rem;
+  }
+
+  /* Inline input inside seq-val box */
+  .seq-val input.inline-inp {
+    width: 100%;
+    height: 100%;
+    background: transparent;
+    border: none;
+    outline: none;
+    color: inherit;
+    font-family: 'DM Mono', monospace;
+    font-size: 1.35rem;
+    font-weight: 500;
+    text-align: center;
+    padding: 0;
+    -moz-appearance: textfield;
+  }
+  .seq-val input.inline-inp::-webkit-inner-spin-button,
+  .seq-val input.inline-inp::-webkit-outer-spin-button { -webkit-appearance: none; }
+  .seq-val.gap input.inline-inp { color: var(--accent); }
+  .seq-val.future input.inline-inp { color: var(--accent2); }
+  .seq-val.correct input.inline-inp { color: var(--accent2); }
+  .seq-val.wrong input.inline-inp { color: var(--accent3); }
+
+  .seq-val.known { border-color: var(--border); color: var(--text); }
+  .seq-val.correct { border-color: var(--accent2); background: rgba(91,200,175,.15); color: var(--accent2); }
+  .seq-val.wrong { border-color: var(--accent3); background: rgba(224,112,112,.15); color: var(--accent3); }
+
+  .seq-pos {
+    font-size: .85rem;
+    font-family: 'DM Mono', monospace;
+    color: var(--text-muted);
+  }
+
+  .seq-arrow {
+    color: var(--text-dim);
+    font-size: 1.2rem;
+    align-self: center;
+    padding-bottom: 20px;
+  }
+
+  .seq-dots {
+    color: var(--text-dim);
+    font-size: 1.4rem;
+    align-self: center;
+    padding-bottom: 20px;
+    letter-spacing: 4px;
+    margin: 0 12px;
+  }
+
+  /* Separator specifically before the target box */
+  .seq-dots.to-target {
+    color: var(--accent2);
+    opacity: .45;
+    margin: 0 16px;
+  }
+
+  /* Shape display */
+  .shape-row {
+    display: flex;
+    justify-content: center;
+    align-items: flex-end;
+    gap: 16px;
+    margin-bottom: 20px;
+    flex-wrap: wrap;
+  }
+
+  .shape-group {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .shape-label { font-size: .9rem; color: var(--text-muted); font-family: 'DM Mono', monospace; }
+
+  .shapes canvas {
+    display: block;
+  }
+
+  /* Question area */
+  .question-area {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 28px;
+    margin-bottom: 20px;
+  }
+
+  .question-text {
+    font-size: 1.15rem;
+    line-height: 1.7;
+    margin-bottom: 20px;
+    color: var(--text);
+  }
+
+  .question-text strong { color: var(--accent); }
+
+  .input-row {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+    flex-wrap: wrap;
+  }
+
+  .input-prefix {
+    font-family: 'DM Mono', monospace;
+    color: var(--text-muted);
+    font-size: .95rem;
+  }
+
+  .answer-input {
+    background: var(--surface2);
+    border: 2px solid var(--border);
+    color: var(--text);
+    font-family: 'DM Mono', monospace;
+    font-size: 1.1rem;
+    padding: 10px 16px;
+    border-radius: 10px;
+    width: 120px;
+    outline: none;
+    transition: border-color .2s;
+  }
+
+  .answer-input:focus { border-color: var(--accent); }
+  .answer-input.correct { border-color: var(--accent2); background: rgba(91,200,175,.1); }
+  .answer-input.wrong { border-color: var(--accent3); background: rgba(224,112,112,.1); }
+
+  /* Multi-answer */
+  .multi-inputs {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    flex-wrap: wrap;
+  }
+
+  .multi-inputs .answer-input { width: 80px; }
+
+  /* Btn */
+  .btn-check {
+    background: var(--accent);
+    color: #111;
+    border: none;
+    padding: 11px 26px;
+    border-radius: 10px;
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 600;
+    font-size: 1.05rem;
+    cursor: pointer;
+    transition: all .2s;
+  }
+
+  .btn-check:hover { transform: translateY(-1px); box-shadow: 0 4px 16px rgba(240,192,64,.3); }
+
+  .btn-next {
+    background: var(--surface2);
+    color: var(--text);
+    border: 1px solid var(--border);
+    padding: 10px 24px;
+    border-radius: 10px;
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 500;
+    font-size: .95rem;
+    cursor: pointer;
+    transition: all .2s;
+  }
+
+  .btn-next:hover { border-color: var(--accent2); color: var(--accent2); }
+
+  /* Feedback */
+  .feedback {
+    margin-top: 16px;
+    padding: 14px 18px;
+    border-radius: 10px;
+    font-size: 1rem;
+    line-height: 1.6;
+    display: none;
+  }
+
+  .feedback.show { display: block; }
+  .feedback.ok { background: rgba(91,200,175,.1); border: 1px solid rgba(91,200,175,.3); color: var(--accent2); }
+  .feedback.err { background: rgba(224,112,112,.1); border: 1px solid rgba(224,112,112,.3); color: var(--accent3); }
+
+  /* Formula hint */
+  .formula-hint {
+    background: rgba(126,179,245,.07);
+    border: 1px solid rgba(126,179,245,.2);
+    border-radius: 12px;
+    padding: 16px 20px;
+    margin-top: 16px;
+    font-family: 'DM Mono', monospace;
+    font-size: .875rem;
+    color: var(--accent4);
+    line-height: 1.8;
+    display: none;
+  }
+
+  .formula-hint.show { display: block; }
+
+  .btn-hint {
+    background: none;
+    border: 1px solid rgba(126,179,245,.3);
+    color: var(--accent4);
+    padding: 6px 14px;
+    border-radius: 8px;
+    font-size: .8rem;
+    cursor: pointer;
+    transition: all .2s;
+    font-family: 'DM Sans', sans-serif;
+    margin-top: 12px;
+  }
+
+  .btn-hint:hover { background: rgba(126,179,245,.1); }
+
+  /* Shape question history table */
+  .shp-table-wrap {
+    margin-bottom: 16px;
+  }
+
+  .shp-history-table {
+    border-collapse: collapse;
+    font-family: 'DM Mono', monospace;
+    font-size: 1rem;
+    width: auto;
+    min-width: 160px;
+  }
+
+  .shp-history-table th {
+    background: var(--surface2);
+    color: var(--text-muted);
+    font-size: .82rem;
+    padding: 6px 20px;
+    text-align: center;
+    border: 1px solid var(--border);
+    font-family: 'DM Sans', sans-serif;
+    letter-spacing: .04em;
+  }
+
+  .shp-history-table td {
+    padding: 7px 20px;
+    text-align: center;
+    border: 1px solid var(--border);
+    color: var(--text);
+    animation: rowSlideIn .25s ease;
+  }
+
+  .shp-answer-cell {
+    color: var(--accent2);
+    font-weight: 600;
+  }
+
+  .shp-history-table tr:nth-child(even) td {
+    background: rgba(255,255,255,.02);
+  }
+
+  @keyframes rowSlideIn {
+    from { opacity: 0; transform: translateY(-6px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  .shp-answered-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 7px 12px;
+    background: var(--surface2);
+    border-radius: 8px;
+    margin-bottom: 8px;
+    font-family: 'DM Mono', monospace;
+    font-size: .95rem;
+    animation: rowSlideIn .25s ease;
+  }
+
+  .shp-answered-label { color: var(--text-muted); flex: 1; }
+  .shp-answered-val   { color: var(--accent2); font-weight: 600; min-width: 32px; text-align: right; }
+
+  .shp-active-question {
+    border-top: 1px solid var(--border);
+    padding-top: 16px;
+    margin-top: 4px;
+  }
+  /* Mini-calculator */
+  .mini-calc {
+    margin-top: 16px;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 16px;
+    max-width: 260px;
+    animation: rowSlideIn .2s ease;
+  }
+  .calc-display {
+    font-family: 'DM Mono', monospace;
+    font-size: 1.6rem;
+    color: var(--accent2);
+    text-align: right;
+    padding: 10px 14px;
+    background: var(--bg);
+    border-radius: 8px;
+    margin-bottom: 12px;
+    min-height: 52px;
+    word-break: break-all;
+    border: 1px solid var(--border);
+  }
+  .calc-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 6px;
+  }
+  .calc-btn {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    color: var(--text);
+    font-family: 'DM Mono', monospace;
+    font-size: 1rem;
+    padding: 10px 0;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all .15s;
+  }
+  .calc-btn:hover  { background: rgba(126,179,245,.1); border-color: var(--accent4); }
+  .calc-btn:active { transform: scale(.95); }
+  .calc-eq { background: var(--accent2); color: #111; border-color: var(--accent2); font-weight: 700; }
+  .calc-eq:hover { background: #4db89a; }
+  .calc-span2 { grid-column: span 2; }
+
+  .progress-dots {
+    display: flex;
+    gap: 6px;
+    justify-content: center;
+    margin-top: 24px;
+  }
+
+  .dot {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    background: var(--border);
+    transition: background .3s;
+  }
+  .dot.done { background: var(--accent2); }
+  .dot.active { background: var(--accent); }
+
+  /* Level tabs */
+  .level-tabs {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 28px;
+    flex-wrap: wrap;
+  }
+
+  .level-tab {
+    padding: 8px 18px;
+    border-radius: 50px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text-muted);
+    cursor: pointer;
+    font-size: .95rem;
+    font-family: 'DM Sans', sans-serif;
+    transition: all .2s;
+  }
+
+  .level-tab:hover { border-color: var(--accent); color: var(--text); }
+  .level-tab.active { background: var(--accent); color: #111; border-color: var(--accent); font-weight: 600; }
+
+  /* Celebration */
+  .celebration {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,.75);
+    z-index: 100;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .celebration.show { display: flex; }
+
+  .celebration-box {
+    background: var(--surface);
+    border: 1px solid var(--accent);
+    border-radius: var(--radius-lg);
+    padding: 48px 40px;
+    text-align: center;
+    max-width: 360px;
+    animation: popIn .4s cubic-bezier(.34,1.56,.64,1);
+  }
+
+  @keyframes popIn {
+    from { transform: scale(.6); opacity: 0; }
+    to   { transform: scale(1);  opacity: 1; }
+  }
+
+  .celebration-emoji { font-size: 56px; margin-bottom: 16px; display: block; }
+  .celebration-title { font-family: 'DM Serif Display', serif; font-size: 1.8rem; color: var(--accent); margin-bottom: 8px; }
+  .celebration-sub { color: var(--text-muted); margin-bottom: 24px; }
+  .celebration-score { font-family: 'DM Mono', monospace; font-size: 2rem; color: var(--accent2); margin-bottom: 24px; }
+
+  /* Number line mini */
+  .number-line-wrap { overflow-x: auto; margin: 16px 0; }
+
+  .number-line {
+    display: flex;
+    align-items: center;
+    gap: 0;
+    min-width: max-content;
+    padding: 8px 0;
+  }
+
+  .nl-seg {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    position: relative;
+  }
+
+  .nl-mark {
+    width: 2px;
+    height: 12px;
+    background: var(--border);
+    margin: 0 auto;
+  }
+
+  .nl-val {
+    font-family: 'DM Mono', monospace;
+    font-size: .7rem;
+    color: var(--text-muted);
+    margin-top: 4px;
+  }
+
+  .nl-line {
+    height: 2px;
+    background: var(--border);
+    flex: 1;
+    min-width: 28px;
+  }
+
+  .nl-active .nl-mark { background: var(--accent); height: 16px; }
+  .nl-active .nl-val { color: var(--accent); font-weight: 600; }
+
+  /* ── FORMULA MODE ── */
+  .formula-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 28px 28px 24px;
+    margin-bottom: 24px;
+  }
+
+  /* Interactive formula bar */
+  .formula-bar {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0;
+    background: var(--surface2);
+    border-radius: 14px;
+    padding: 16px 24px;
+    margin-bottom: 28px;
+    font-family: 'DM Mono', monospace;
+    font-size: 1.35rem;
+    flex-wrap: wrap;
+    row-gap: 10px;
+  }
+
+  .formula-bar .fb-label {
+    color: var(--accent2);
+    padding: 0 4px;
+  }
+
+  .formula-bar .fb-op {
+    color: var(--text-dim);
+    padding: 0 8px;
+  }
+
+  /* Editable slot inside formula bar */
+  .formula-bar .fb-slot {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 64px;
+    height: 44px;
+    background: var(--bg);
+    border: 2px solid var(--border);
+    border-radius: 10px;
+    font-family: 'DM Mono', monospace;
+    font-size: 1.2rem;
+    color: var(--accent);
+    text-align: center;
+    outline: none;
+    transition: border-color .2s, background .2s;
+    padding: 0 8px;
+  }
+
+  .formula-bar .fb-slot:focus { border-color: var(--accent); background: rgba(240,192,64,.07); }
+  .formula-bar .fb-slot.filled { border-color: var(--accent2); color: var(--accent2); }
+  .formula-bar .fb-slot.ok    { border-color: var(--accent2); background: rgba(91,200,175,.12); color: var(--accent2); }
+  .formula-bar .fb-slot.bad   { border-color: var(--accent3); background: rgba(224,112,112,.12); color: var(--accent3); }
+  .formula-bar .fb-slot.fixed {
+    background: transparent;
+    border-color: transparent;
+    color: var(--accent2);
+    pointer-events: none;
+  }
+
+  /* Step table — all rows perfectly aligned */
+  .step-table {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 10px 16px;
+    align-items: center;
+    margin-bottom: 20px;
+  }
+
+  .step-row-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 1rem;
+    color: var(--text-muted);
+    line-height: 1.5;
+  }
+
+  .step-row-label small { font-size: .82rem; color: var(--text-dim); display: block; margin-top: 2px; }
+
+  .step-input {
+    background: var(--surface2);
+    border: 2px solid var(--border);
+    color: var(--text);
+    font-family: 'DM Mono', monospace;
+    font-size: 1.15rem;
+    padding: 9px 14px;
+    border-radius: 8px;
+    width: 110px;
+    outline: none;
+    transition: border-color .2s, background .2s;
+    -moz-appearance: textfield;
+  }
+  .step-input::-webkit-inner-spin-button,
+  .step-input::-webkit-outer-spin-button { -webkit-appearance: none; }
+  .step-input:focus { border-color: var(--accent); }
+  .step-input.ok  { border-color: var(--accent2); background: rgba(91,200,175,.08); }
+  .step-input.bad { border-color: var(--accent3); background: rgba(224,112,112,.08); }
+
+  .frm-buttons {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    align-items: center;
+    margin-top: 4px;
+  }
+
+  /* Formula hint */
+  .formula-hint {
+    background: rgba(126,179,245,.07);
+    border: 1px solid rgba(126,179,245,.2);
+    border-radius: 12px;
+    padding: 16px 20px;
+    margin-top: 14px;
+    font-family: 'DM Mono', monospace;
+    font-size: .95rem;
+    color: var(--accent4);
+    line-height: 1.9;
+    display: none;
+  }
+
+  .formula-hint.show { display: block; }
+
+  .btn-hint {
+    background: none;
+    border: 1px solid rgba(126,179,245,.3);
+    color: var(--accent4);
+    padding: 7px 14px;
+    border-radius: 8px;
+    font-size: .9rem;
+    cursor: pointer;
+    transition: all .2s;
+    font-family: 'DM Sans', sans-serif;
+  }
+  .btn-hint:hover { background: rgba(126,179,245,.1); }
+
+  /* Image task preview inside formula screen */
+  .frm-figure-row {
+    display: flex;
+    align-items: flex-end;
+    gap: 20px;
+    justify-content: center;
+    flex-wrap: wrap;
+    margin-bottom: 8px;
+  }
+
+  .frm-figure-group {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .frm-figure-lbl {
+    font-family: 'DM Mono', monospace;
+    font-size: .85rem;
+    color: var(--text-muted);
+  }
+
+  /* ── TABLE MODE ── */
+  .expr-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-family: 'DM Mono', monospace;
+    margin-bottom: 20px;
+  }
+
+  .expr-table th {
+    background: var(--surface2);
+    color: var(--text-muted);
+    font-family: 'DM Sans', sans-serif;
+    font-size: .82rem;
+    letter-spacing: .06em;
+    text-transform: uppercase;
+    padding: 10px 14px;
+    text-align: center;
+    border: 1px solid var(--border);
+  }
+
+  .expr-table td {
+    border: 1px solid var(--border);
+    padding: 0;
+    text-align: center;
+    vertical-align: middle;
+  }
+
+  .expr-table .td-n {
+    width: 52px;
+    font-size: 1.05rem;
+    color: var(--text-muted);
+    padding: 10px 0;
+  }
+
+  .expr-table .td-result {
+    width: 80px;
+    font-size: 1.15rem;
+    color: var(--text);
+    font-weight: 500;
+    padding: 10px 0;
+  }
+
+  .expr-table .td-result.n-row {
+    color: var(--accent2);
+    background: rgba(91,200,175,.06);
+  }
+
+  /* The formula expression cell: d · n ± F₀ */
+  .expr-cell {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 8px 10px;
+    flex-wrap: wrap;
+  }
+
+  .expr-op {
+    font-size: 1.1rem;
+    color: var(--text-muted);
+  }
+
+  /* Shared input style for table cells */
+  .expr-inp {
+    width: 58px;
+    height: 42px;
+    background: var(--surface2);
+    border: 2px solid var(--border);
+    color: var(--text);
+    font-family: 'DM Mono', monospace;
+    font-size: 1.05rem;
+    text-align: center;
+    border-radius: 8px;
+    outline: none;
+    transition: border-color .2s, background .2s;
+    -moz-appearance: textfield;
+  }
+  .expr-inp::-webkit-inner-spin-button,
+  .expr-inp::-webkit-outer-spin-button { -webkit-appearance: none; }
+  .expr-inp:focus  { border-color: var(--accent); background: rgba(240,192,64,.06); }
+  .expr-inp.ok     { border-color: var(--accent2); background: rgba(91,200,175,.1); color: var(--accent2); }
+  .expr-inp.bad    { border-color: var(--accent3); background: rgba(224,112,112,.1); color: var(--accent3); }
+  .expr-inp.locked {
+    border-color: transparent;
+    background: transparent;
+    color: var(--accent2);
+    pointer-events: none;
+    font-weight: 600;
+  }
+
+  /* The abstract n-row at the bottom */
+  .expr-table tr.n-abstract td { background: rgba(91,200,175,.04); }
+  .expr-table tr.n-abstract .td-n { color: var(--accent2); font-style: italic; }
+
+  /* Sign toggle button for ± */
+  .sign-toggle {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    color: var(--text-muted);
+    font-family: 'DM Mono', monospace;
+    font-size: .95rem;
+    width: 36px; height: 36px;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all .2s;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .sign-toggle:hover { border-color: var(--accent); color: var(--accent); }
+  .sign-toggle.neg   { background: rgba(224,112,112,.1); border-color: var(--accent3); color: var(--accent3); }
+
+  /* Formula reveal row */
+  .expr-formula-reveal {
+    margin-top: 12px;
+    padding: 16px 18px;
+    background: rgba(91,200,175,.07);
+    border: 1px solid rgba(91,200,175,.25);
+    border-radius: 12px;
+    font-family: 'DM Mono', monospace;
+    font-size: 1.1rem;
+    color: var(--accent2);
+    text-align: center;
+    display: none;
+    animation: rowSlideIn .3s ease;
+  }
+  .expr-formula-reveal.show { display: block; }
+
+  /* Table mode controls — d, sign, F₀ inputs side by side */
+  .tbl-controls {
+    display: flex;
+    gap: 20px;
+    align-items: flex-end;
+    flex-wrap: wrap;
+    margin-bottom: 20px;
+    padding: 16px 18px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+  }
+
+  .tbl-ctrl-row {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .tbl-ctrl-label {
+    font-family: 'DM Mono', monospace;
+    font-size: .88rem;
+    color: var(--text-muted);
+  }
+
+  .tbl-ctrl-label small { font-size: .78rem; color: var(--text-dim); display: block; }
+
+  /* Scrollbar */
+  ::-webkit-scrollbar { width: 6px; height: 6px; }
+  ::-webkit-scrollbar-track { background: var(--bg); }
+  ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+
+  @media(max-width:480px){
+    .seq-val { width: 48px; height: 48px; font-size: 1.1rem; }
+    .sequence-box { padding: 20px 12px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ═══════════════ HOME SCREEN ═══════════════ -->
+<div id="home-screen">
+  <div class="hero">
+    <span class="hero-icon">🔢</span>
+    <h1>Aritmetiska Talföljder</h1>
+    <p>Träna på att hitta mönster, fylla luckor och använda formeln — från enkla talföljder till bildmönster och stora positioner.</p>
+    <div class="formula-pill">F<sub>n</sub> = F<sub>0</sub> + d · n</div>
+  </div>
+
+  <div class="modes-grid">
+    <div class="mode-card" style="--card-color:#f0c040" onclick="startMode('find-gap')">
+      <span class="mode-icon">🔍</span>
+      <div class="mode-title">Hitta det saknade talet</div>
+      <div class="mode-desc">En eller flera positioner är dolda. Identifiera mönstret och fyll i rätt värde.</div>
+      <span class="mode-tag">Nivå 1–3</span>
+    </div>
+
+    <div class="mode-card" style="--card-color:#5bc8af" onclick="startMode('continue')">
+      <span class="mode-icon">➡️</span>
+      <div class="mode-title">Fortsätt följden</div>
+      <div class="mode-desc">Följden visas — bygg vidare 3–4 steg framåt med rätt differens.</div>
+      <span class="mode-tag">Nivå 1–3</span>
+    </div>
+
+    <div class="mode-card" style="--card-color:#7eb3f5" onclick="startMode('shapes')">
+      <span class="mode-icon">🔷</span>
+      <div class="mode-title">Bildmönster → Talföljd</div>
+      <div class="mode-desc">Figurer byggs upp steg för steg. Räkna, översätt till tal och beskriv mönstret.</div>
+      <span class="mode-tag">Nivå 2–3</span>
+    </div>
+
+    <div class="mode-card" style="--card-color:#e07070" onclick="startMode('formula')">
+      <span class="mode-icon">📐</span>
+      <div class="mode-title">Formelläget</div>
+      <div class="mode-desc">Hitta värdet på stor position (t.ex. n = 58). Använd F<sub>n</sub> = F<sub>0</sub> + d · n steg för steg.</div>
+      <span class="mode-tag">Nivå 3 · Nyckelkompetens</span>
+    </div>
+
+    <div class="mode-card" style="--card-color:#a78bfa" onclick="startMode('table')">
+      <span class="mode-icon">📊</span>
+      <div class="mode-title">Teckna uttrycket</div>
+      <div class="mode-desc">Fyll i en tabell rad för rad — hitta d och F₀, bygg beräkningskolumnen och teckna den generella formeln.</div>
+      <span class="mode-tag">Nivå 1–3 · Nytt</span>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════ TABLE SCREEN ═══════════════ -->
+<div id="screen-table" class="screen">
+  <div class="top-nav">
+    <button class="btn-back" onclick="goHome()">← Hem</button>
+    <div class="screen-title">📊 Teckna uttrycket</div>
+  </div>
+
+  <div class="level-tabs">
+    <button class="level-tab active" onclick="setLevel('tbl',1,this)">Nivå 1 · Positiv d</button>
+    <button class="level-tab" onclick="setLevel('tbl',2,this)">Nivå 2 · Negativ d</button>
+    <button class="level-tab" onclick="setLevel('tbl',3,this)">Nivå 3 · Bildmönster</button>
+  </div>
+
+  <div class="stats-bar">
+    <div class="stat-chip">Rätt: <span id="tbl-correct">0</span></div>
+    <div class="stat-chip">Totalt: <span id="tbl-total">0</span></div>
+  </div>
+
+  <div id="tbl-figure-box" class="sequence-box" style="display:none">
+    <div class="sequence-label" id="tbl-fig-label">Figur 1 · Figur 2 · Figur 3</div>
+    <div class="shape-row" id="tbl-canvases"></div>
+  </div>
+
+  <div class="sequence-box" id="tbl-seq-box" style="display:none"></div>
+
+  <div class="formula-card" id="tbl-work-area"></div>
+
+  <div class="feedback" id="tbl-feedback"></div>
+  <div class="progress-dots" id="tbl-dots"></div>
+</div>
+
+<!-- ═══════════════ FIND GAP SCREEN ═══════════════ -->
+<div id="screen-find-gap" class="screen">
+  <div class="top-nav">
+    <button class="btn-back" onclick="goHome()">← Hem</button>
+    <div class="screen-title">🔍 Hitta det saknade talet</div>
+  </div>
+
+  <div class="level-tabs">
+    <button class="level-tab active" onclick="setLevel('gap',1,this)">Nivå 1 · En lucka</button>
+    <button class="level-tab" onclick="setLevel('gap',2,this)">Nivå 2 · Två luckor</button>
+    <button class="level-tab" onclick="setLevel('gap',3,this)">Nivå 3 · Negativ differens</button>
+  </div>
+
+  <div class="stats-bar">
+    <div class="stat-chip">Rätt: <span id="gap-correct">0</span></div>
+    <div class="stat-chip">Totalt: <span id="gap-total">0</span></div>
+  </div>
+
+  <div class="sequence-box" id="gap-seq-box"></div>
+
+  <div class="question-area">
+    <div class="question-text" id="gap-question"></div>
+    <div class="input-row" id="gap-inputs">
+      <button class="btn-check" onclick="checkGap()">Kontrollera ✓</button>
+    </div>
+    <div class="feedback" id="gap-feedback"></div>
+  </div>
+
+  <div class="progress-dots" id="gap-dots"></div>
+</div>
+
+<!-- ═══════════════ CONTINUE SCREEN ═══════════════ -->
+<div id="screen-continue" class="screen">
+  <div class="top-nav">
+    <button class="btn-back" onclick="goHome()">← Hem</button>
+    <div class="screen-title">➡️ Fortsätt följden</div>
+  </div>
+
+  <div class="level-tabs">
+    <button class="level-tab active" onclick="setLevel('cont',1,this)">Nivå 1 · +d (positiv)</button>
+    <button class="level-tab" onclick="setLevel('cont',2,this)">Nivå 2 · −d (negativ)</button>
+    <button class="level-tab" onclick="setLevel('cont',3,this)">Nivå 3 · Blandad</button>
+  </div>
+
+  <div class="stats-bar">
+    <div class="stat-chip">Rätt: <span id="cont-correct">0</span></div>
+    <div class="stat-chip">Totalt: <span id="cont-total">0</span></div>
+  </div>
+
+  <div class="sequence-box" id="cont-seq-box"></div>
+
+  <div class="question-area">
+    <div class="question-text" id="cont-question"></div>
+    <div class="input-row" id="cont-inputs">
+      <button class="btn-check" onclick="checkCont()">Kontrollera ✓</button>
+    </div>
+    <div class="feedback" id="cont-feedback"></div>
+  </div>
+
+  <div class="progress-dots" id="cont-dots"></div>
+</div>
+
+<!-- ═══════════════ SHAPES SCREEN ═══════════════ -->
+<div id="screen-shapes" class="screen">
+  <div class="top-nav">
+    <button class="btn-back" onclick="goHome()">← Hem</button>
+    <div class="screen-title">🔷 Bildmönster → Talföljd</div>
+  </div>
+
+  <div class="level-tabs">
+    <button class="level-tab active" onclick="setLevel('shp',1,this)">Nivå 1 · Kvadrater</button>
+    <button class="level-tab" onclick="setLevel('shp',2,this)">Nivå 2 · Trappstegar</button>
+    <button class="level-tab" onclick="setLevel('shp',3,this)">Nivå 3 · L-form + F₀</button>
+    <button class="level-tab" onclick="setLevel('shp',4,this)">Nivå 4 · Slumpade figurer</button>
+  </div>
+
+  <div class="stats-bar">
+    <div class="stat-chip">Rätt: <span id="shp-correct">0</span></div>
+    <div class="stat-chip">Totalt: <span id="shp-total">0</span></div>
+  </div>
+
+  <div class="sequence-box" id="shp-figure-box">
+    <div class="sequence-label">Figur 1 &nbsp;·&nbsp; Figur 2 &nbsp;·&nbsp; Figur 3</div>
+    <div class="shape-row" id="shp-canvases"></div>
+  </div>
+
+  <div class="question-area">
+    <div class="question-text" id="shp-question"></div>
+    <div id="shp-sub-questions"></div>
+    <div class="feedback" id="shp-feedback"></div>
+  </div>
+
+  <div class="progress-dots" id="shp-dots"></div>
+</div>
+
+<!-- ═══════════════ FORMULA SCREEN ═══════════════ -->
+<div id="screen-formula" class="screen">
+  <div class="top-nav">
+    <button class="btn-back" onclick="goHome()">← Hem</button>
+    <div class="screen-title">📐 Formelläget</div>
+  </div>
+
+  <div class="level-tabs">
+    <button class="level-tab active" onclick="setLevel('frm',1,this)">Nivå 1 · Hitta d &amp; F₀</button>
+    <button class="level-tab" onclick="setLevel('frm',2,this)">Nivå 2 · Beräkna F_n</button>
+    <button class="level-tab" onclick="setLevel('frm',3,this)">Nivå 3 · Hitta n</button>
+    <button class="level-tab" onclick="setLevel('frm',4,this)">Nivå 4 · Bilduppgifter</button>
+    <button class="level-tab" onclick="setLevel('frm',5,this)">Nivå 5 · Lös ekvationen</button>
+  </div>
+
+  <div class="stats-bar">
+    <div class="stat-chip">Rätt: <span id="frm-correct">0</span></div>
+    <div class="stat-chip">Totalt: <span id="frm-total">0</span></div>
+  </div>
+
+  <div class="sequence-box" id="frm-seq-box"></div>
+
+  <div class="formula-card" id="frm-work-area"></div>
+
+  <div class="feedback" id="frm-feedback"></div>
+
+  <div class="progress-dots" id="frm-dots"></div>
+</div>
+
+<!-- Celebration overlay -->
+<div class="celebration" id="celebration">
+  <div class="celebration-box">
+    <span class="celebration-emoji">🎉</span>
+    <div class="celebration-title">Utmärkt!</div>
+    <div class="celebration-sub" id="cel-sub"></div>
+    <div class="celebration-score" id="cel-score"></div>
+    <button class="btn-check" onclick="closeCelebration()">Nästa uppgift →</button>
+  </div>
+</div>
+
+<script>
+/* ═══════════════════════════════════════════
+   STATE
+═══════════════════════════════════════════ */
+const state = {
+  gap:  { level:1, correct:0, total:0, current:null },
+  cont: { level:1, correct:0, total:0, current:null },
+  shp:  { level:1, correct:0, total:0, current:null, subStep:0 },
+  frm:  { level:1, correct:0, total:0, current:null },
+  tbl:  { level:1, correct:0, total:0, current:null },
+};
+
+let celebrationCallback = null;
+
+/* ═══════════════════════════════════════════
+   NAVIGATION
+═══════════════════════════════════════════ */
+function goHome() {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById('home-screen').style.display = 'block';
+}
+
+function startMode(mode) {
+  document.getElementById('home-screen').style.display = 'none';
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById('screen-' + mode).classList.add('active');
+  if (mode === 'find-gap') generateGap();
+  else if (mode === 'continue') generateCont();
+  else if (mode === 'shapes') generateShapes();
+  else if (mode === 'formula') generateFormula();
+  else if (mode === 'table') generateTable();
+}
+
+function setLevel(mode, level, el) {
+  el.parentElement.querySelectorAll('.level-tab').forEach(t => t.classList.remove('active'));
+  el.classList.add('active');
+  state[mode].level = level;
+  if (mode === 'gap')  generateGap();
+  else if (mode === 'cont') generateCont();
+  else if (mode === 'shp')  generateShapes();
+  else if (mode === 'frm')  generateFormula();
+  else if (mode === 'tbl')  generateTable();
+}
+
+/* ═══════════════════════════════════════════
+   HELPERS
+═══════════════════════════════════════════ */
+function rnd(min, max) { return Math.floor(Math.random() * (max - min + 1)) + min; }
+function rndNonZero(min, max) { let v; do { v = rnd(min,max); } while(v===0); return v; }
+
+function renderSeqItems(container, terms, gapIndices, futureIndices, enterCallback, startN = 1) {
+  container.innerHTML = '';
+  terms.forEach((t, i) => {
+    const n = startN + i;
+    if (i > 0) {
+      const arrow = document.createElement('div');
+      arrow.className = 'seq-arrow';
+      arrow.textContent = '→';
+      container.appendChild(arrow);
+    }
+    const wrap = document.createElement('div');
+    wrap.className = 'seq-term';
+    const val = document.createElement('div');
+    val.className = 'seq-val';
+    const pos = document.createElement('div');
+    pos.className = 'seq-pos';
+    pos.textContent = 'n=' + n;
+
+    if ((gapIndices && gapIndices.includes(i)) || (futureIndices && futureIndices.includes(i))) {
+      val.classList.add(gapIndices && gapIndices.includes(i) ? 'gap' : 'future');
+      val.id = 'sv-' + i;
+      const inp = document.createElement('input');
+      inp.type = 'number';
+      inp.className = 'inline-inp';
+      inp.placeholder = '?';
+      inp.id = 'inline-inp-' + i;
+      inp.setAttribute('autocomplete', 'off');
+      if (enterCallback) {
+        inp.addEventListener('keydown', e => { if (e.key === 'Enter') enterCallback(); });
+      }
+      val.appendChild(inp);
+    } else {
+      val.classList.add('known');
+      val.textContent = t;
+    }
+
+    wrap.appendChild(val);
+    wrap.appendChild(pos);
+    container.appendChild(wrap);
+  });
+  // Focus first inline input
+  const first = container.querySelector('.inline-inp');
+  if (first) setTimeout(() => first.focus(), 50);
+}
+
+function updateStats(mode) {
+  const s = state[mode];
+  const el_c = document.getElementById(mode + '-correct');
+  const el_t = document.getElementById(mode + '-total');
+  if (el_c) el_c.textContent = s.correct;
+  if (el_t) el_t.textContent = s.total;
+}
+
+function showFeedback(id, msg, ok) {
+  const el = document.getElementById(id);
+  el.textContent = msg;
+  el.className = 'feedback show ' + (ok ? 'ok' : 'err');
+}
+
+function celebrate(sub, score, cb) {
+  document.getElementById('cel-sub').textContent = sub;
+  document.getElementById('cel-score').textContent = score;
+  celebrationCallback = cb;
+  document.getElementById('celebration').classList.add('show');
+}
+
+function closeCelebration() {
+  document.getElementById('celebration').classList.remove('show');
+  if (celebrationCallback) celebrationCallback();
+}
+
+/* ═══════════════════════════════════════════
+   MODE 1 – FIND GAP
+═══════════════════════════════════════════ */
+function generateGap() {
+  const s = state.gap;
+  let d, f1, len;
+  if (s.level === 1) {
+    d  = rndNonZero(1, 9);
+    f1 = rnd(2, 25);
+    len = 5;
+  } else if (s.level === 2) {
+    d  = rndNonZero(2, 12);
+    f1 = rnd(2, 20);
+    len = 6;
+  } else {
+    d  = rndNonZero(-10, -1);
+    f1 = rnd(30, 70);
+    len = 5;
+  }
+
+  // terms[i] = value at n = i+1
+  const terms = Array.from({length: len}, (_, i) => f1 + d * i);
+  const numGaps = s.level === 2 ? 2 : 1;
+  const gapIndices = [];
+  while (gapIndices.length < numGaps) {
+    const idx = rnd(1, len - 2);
+    if (!gapIndices.includes(idx)) gapIndices.push(idx);
+  }
+  gapIndices.sort((a,b) => a - b);
+
+  s.current = { terms, d, gapIndices };
+
+  const box = document.getElementById('gap-seq-box');
+  box.innerHTML = '<div class="sequence-label">Aritmetisk talföljd — hitta det saknade värdet</div><div class="sequence-items" id="gap-items"></div>';
+  renderSeqItems(document.getElementById('gap-items'), terms, gapIndices, [], checkGap, 1);
+
+  const q = document.getElementById('gap-question');
+  q.innerHTML = `Skriv in det/de saknade talen direkt i rutorna. <br><small style="color:var(--text-muted)">Tips: Identifiera differensen d först — hur mycket förändras varje steg?</small>`;
+
+  document.getElementById('gap-feedback').className = 'feedback';
+  updateStats('gap');
+}
+
+function checkGap() {
+  const s = state.gap;
+  const { terms, d, gapIndices } = s.current;
+  let allCorrect = true;
+
+  gapIndices.forEach((gi) => {
+    const inp = document.getElementById('inline-inp-' + gi);
+    const sv  = document.getElementById('sv-' + gi);
+    if (!inp) return;
+    const val = parseInt(inp.value);
+    const correct = terms[gi];
+    if (val === correct) {
+      sv.className = 'seq-val correct';
+      inp.style.color = 'var(--accent2)';
+    } else {
+      sv.className = 'seq-val wrong';
+      inp.style.color = 'var(--accent3)';
+      allCorrect = false;
+    }
+  });
+
+  s.total++;
+  if (allCorrect) {
+    s.correct++;
+    updateStats('gap');
+    showFeedback('gap-feedback',
+      `✓ Rätt! Differensen är d = ${d > 0 ? '+' : ''}${d}. Varje term = föregående ${d >= 0 ? '+ ' + d : '− ' + Math.abs(d)}.`,
+      true);
+
+    if (s.correct % 5 === 0) {
+      setTimeout(() => celebrate(
+        `${s.correct} rätt i "Hitta luckan"!`,
+        `${s.correct} / ${s.total}`,
+        generateGap
+      ), 600);
+    } else {
+      setTimeout(() => {
+        document.getElementById('gap-feedback').className = 'feedback';
+        generateGap();
+      }, 1600);
+    }
+  } else {
+    updateStats('gap');
+    showFeedback('gap-feedback',
+      `Inte helt rätt. Kontrollera: Vad är differensen? Räkna skillnaden mellan två kända tal i följd.`,
+      false);
+  }
+}
+
+/* ═══════════════════════════════════════════
+   MODE 2 – CONTINUE
+═══════════════════════════════════════════ */
+function generateCont() {
+  const s = state.cont;
+  let d, f1, showLen, extLen;
+  showLen = 4;
+  extLen = rnd(3, 4);
+
+  if (s.level === 1) {
+    d  = rnd(1, 10);
+    f1 = rnd(2, 25);          // första termen (n=1)
+  } else if (s.level === 2) {
+    d  = rnd(-10, -1);
+    f1 = rnd(40, 90);
+  } else {
+    d  = rndNonZero(-8, 12);
+    f1 = rnd(d < 0 ? 50 : 2, 35);
+  }
+
+  // allTerms[i] = term at position n = i+1  (index 0 → n=1, index 1 → n=2, …)
+  const totalLen = showLen + extLen;
+  const allTerms = Array.from({length: totalLen}, (_, i) => f1 + d * i);
+  const futureIndices = Array.from({length: extLen}, (_, i) => showLen + i);
+
+  s.current = { allTerms, d, f1, showLen, extLen };
+
+  const box = document.getElementById('cont-seq-box');
+  box.innerHTML = '<div class="sequence-label">Följden — bygg vidare</div><div class="sequence-items" id="cont-items"></div>';
+
+  renderSeqItems(
+    document.getElementById('cont-items'),
+    allTerms,
+    [],
+    futureIndices,
+    checkCont,
+    1   // startN: first term is n=1
+  );
+
+  document.getElementById('cont-question').innerHTML =
+    `De <strong>${showLen} första termen</strong> visas. Skriv in nästa <strong>${extLen} termer</strong> direkt i rutorna.`;
+
+  document.getElementById('cont-feedback').className = 'feedback';
+  updateStats('cont');
+}
+
+function checkCont() {
+  const s = state.cont;
+  const { allTerms, d, showLen, extLen } = s.current;
+  let allCorrect = true;
+
+  for (let idx = 0; idx < extLen; idx++) {
+    const fi = showLen + idx;
+    const inp = document.getElementById('inline-inp-' + fi);
+    const sv  = document.getElementById('sv-' + fi);
+    if (!inp) continue;
+    const correct = allTerms[fi];
+    if (parseInt(inp.value) === correct) {
+      sv.className = 'seq-val correct';
+      inp.style.color = 'var(--accent2)';
+    } else {
+      sv.className = 'seq-val wrong';
+      inp.style.color = 'var(--accent3)';
+      allCorrect = false;
+    }
+  }
+
+  s.total++;
+  if (allCorrect) {
+    s.correct++;
+    updateStats('cont');
+    showFeedback('cont-feedback', `✓ Perfekt! d = ${d > 0 ? '+' : ''}${d}. Du följde mönstret korrekt.`, true);
+    if (s.correct % 5 === 0) {
+      setTimeout(() => celebrate(`${s.correct} rätt i "Fortsätt följden"!`, `${s.correct} / ${s.total}`, generateCont), 600);
+    } else {
+      setTimeout(() => { document.getElementById('cont-feedback').className = 'feedback'; generateCont(); }, 1600);
+    }
+  } else {
+    updateStats('cont');
+    showFeedback('cont-feedback', `Inte helt rätt. Kontrollera differensen d — lägg till samma värde varje gång.`, false);
+  }
+}
+
+/* ═══════════════════════════════════════════
+   MODE 3 – SHAPES
+═══════════════════════════════════════════ */
+// countFn(n) gives count for figure n (n=1,2,3,…)
+// F0 = countFn(1) - d  (abstract starttal, not a real figure)
+const shapeTypes = {
+  1: { name: 'Rad av kvadrater',      countFn: n => n + 1,     d: 1,  drawFn: drawSquareRow },
+  2: { name: 'Trappstegar',           countFn: n => n + 2,     d: 1,  drawFn: drawStairs    },
+  3: { name: 'L-form',                countFn: n => 2 * n + 3, d: 2,  drawFn: drawLShape    },
+};
+
+function drawSquareRow(canvas, n) {
+  // Figure n (n=1,2,3…): n+1 squares in a row
+  const count = n + 1;
+  const sz = 18, gap = 2, pad = 6;
+  canvas.width = count * (sz + gap) + pad * 2;
+  canvas.height = sz + pad * 2;
+  const ctx = canvas.getContext('2d');
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  for (let i = 0; i < count; i++) {
+    ctx.fillStyle = '#7eb3f5';
+    ctx.strokeStyle = '#5596d9';
+    ctx.lineWidth = 1.5;
+    const x = pad + i * (sz + gap);
+    ctx.fillRect(x, pad, sz, sz);
+    ctx.strokeRect(x, pad, sz, sz);
+  }
+}
+
+function drawStairs(canvas, n) {
+  // Figure n (n=1,2,3…): n columns, column i has i squares stacked
+  const cols = n;
+  const sz = 14, gap = 1, pad = 6;
+  const maxH = cols;
+  canvas.width = Math.max(cols, 1) * (sz + gap) + pad * 2;
+  canvas.height = Math.max(maxH, 1) * (sz + gap) + pad * 2;
+  const ctx = canvas.getContext('2d');
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  for (let c = 0; c < cols; c++) {
+    const h = c + 1;
+    for (let r = 0; r < h; r++) {
+      const x = pad + c * (sz + gap);
+      const y = canvas.height - pad - (r + 1) * (sz + gap);
+      ctx.fillStyle = '#f0c040';
+      ctx.strokeStyle = '#c9a030';
+      ctx.lineWidth = 1.2;
+      ctx.fillRect(x, y, sz, sz);
+      ctx.strokeRect(x, y, sz, sz);
+    }
+  }
+}
+
+function drawLShape(canvas, n) {
+  // Figure n (n=1,2,3…): vertical arm of (n+1), horizontal arm of (n+1), share corner
+  const arm = n + 1;
+  const sz = 14, gap = 1, pad = 6;
+  canvas.width = arm * (sz + gap) + pad * 2;
+  canvas.height = arm * (sz + gap) + pad * 2;
+  const ctx = canvas.getContext('2d');
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  ctx.fillStyle = '#5bc8af';
+  ctx.strokeStyle = '#3aaa8e';
+  ctx.lineWidth = 1.2;
+  for (let r = 0; r < arm; r++) {
+    const x = pad;
+    const y = pad + r * (sz + gap);
+    ctx.fillRect(x, y, sz, sz);
+    ctx.strokeRect(x, y, sz, sz);
+  }
+  for (let c = 1; c < arm; c++) {
+    const x = pad + c * (sz + gap);
+    const y = pad + (arm - 1) * (sz + gap);
+    ctx.fillRect(x, y, sz, sz);
+    ctx.strokeRect(x, y, sz, sz);
+  }
+}
+
+function generateShapes() {
+  const s = state.shp;
+
+  // ── Level 4: procedurally generated figure ──
+  let type, d, f0;
+  if (s.level === 4) {
+    const ft = generateFigureTask();
+    type = {
+      name:    ft.name,
+      countFn: ft.countFn,
+      d:       ft.d,
+      drawFn:  ft.drawFn,
+    };
+    d  = ft.d;
+    f0 = ft.f0;
+  } else {
+    type = shapeTypes[s.level];
+    d    = type.d;
+    f0   = type.countFn(1) - d;
+  }
+
+  s.current = { type, d, f0, fig0Revealed: false };
+
+  const canvasDiv = document.getElementById('shp-canvases');
+  canvasDiv.innerHTML = '';
+
+  // Hidden figure-0 slot
+  const fig0Wrap = document.createElement('div');
+  fig0Wrap.id = 'shp-fig0-slot';
+  fig0Wrap.style.cssText = 'display:none;flex-direction:column;align-items:center;gap:8px;margin-right:8px;opacity:.85;';
+  const fig0Canvas = document.createElement('canvas');
+  fig0Canvas.style.borderRadius = '8px';
+  fig0Canvas.style.border = '2px dashed var(--accent)';
+  if (f0 > 0) {
+    type.drawFn(fig0Canvas, 0);
+  } else {
+    fig0Canvas.width = 40; fig0Canvas.height = 30;
+    const ctx0 = fig0Canvas.getContext('2d');
+    ctx0.fillStyle = 'rgba(240,192,64,.15)';
+    ctx0.fillRect(0,0,40,30);
+    ctx0.fillStyle = '#f0c040';
+    ctx0.font = '13px DM Mono, monospace';
+    ctx0.textAlign = 'center';
+    ctx0.fillText('∅', 20, 20);
+  }
+  const fig0Lbl = document.createElement('div');
+  fig0Lbl.className = 'shape-label';
+  fig0Lbl.style.color = 'var(--accent)';
+  fig0Lbl.innerHTML = `Figur 0 <span style="color:var(--text-dim)">(n=0)</span><br><span style="font-size:.65rem;color:var(--text-muted)">abstrakt starttal</span>`;
+  fig0Wrap.appendChild(fig0Canvas);
+  fig0Wrap.appendChild(fig0Lbl);
+  canvasDiv.appendChild(fig0Wrap);
+
+  const sep = document.createElement('div');
+  sep.id = 'shp-fig0-arrow';
+  sep.style.cssText = 'display:none;align-self:center;color:var(--text-dim);font-size:1.2rem;padding-bottom:24px;margin-right:8px;';
+  sep.textContent = '→';
+  canvasDiv.appendChild(sep);
+
+  for (let n = 1; n <= 3; n++) {
+    if (n > 1) {
+      const arr = document.createElement('div');
+      arr.style.cssText = 'align-self:center;color:var(--text-dim);font-size:1.2rem;padding-bottom:24px;margin:0 4px;';
+      arr.textContent = '→';
+      canvasDiv.appendChild(arr);
+    }
+    const grp = document.createElement('div');
+    grp.className = 'shape-group';
+    const lbl = document.createElement('div');
+    lbl.className = 'shape-label';
+    lbl.innerHTML = `Figur ${n} &nbsp;<span style="color:var(--text-dim)">(n=${n})</span>`;
+    const canvas = document.createElement('canvas');
+    canvas.style.borderRadius = '8px';
+    type.drawFn(canvas, n);
+    grp.appendChild(canvas);
+    grp.appendChild(lbl);
+    canvasDiv.appendChild(grp);
+  }
+
+  // Update the figure box label
+  document.querySelector('#shp-figure-box .sequence-label').textContent =
+    s.level === 4 ? `${type.name}` : 'Figur 1 · Figur 2 · Figur 3';
+
+  // Sub-questions
+  const questions = [
+    { q: `Räkna delarna i <strong>Figur 1</strong> (n=1). Hur många är det?`, answer: type.countFn(1), isCount: true, figN: 1, label: 'Figur 1' },
+    { q: `Räkna delarna i <strong>Figur 2</strong> (n=2). Hur många är det?`, answer: type.countFn(2), isCount: true, figN: 2, label: 'Figur 2' },
+    { q: `Räkna delarna i <strong>Figur 3</strong> (n=3). Hur många är det?`, answer: type.countFn(3), isCount: true, figN: 3, label: 'Figur 3' },
+    { q: `Vad är <strong>differensen d</strong>? (Med hur mycket ökar antalet delar per steg?)`, answer: d, label: 'Differens d', shortLabel: 'd =' },
+    {
+      q: `Hur många delar har <strong>Figur 4</strong> (n=4)?<br><small style="color:var(--text-muted)">Bygg vidare i huvudet — du behöver inte rita!</small>`,
+      answer: type.countFn(4), isCount: true, figN: 4, label: 'Figur 4'
+    },
+  ];
+
+  // F0 question on level 3 and 4
+  if (s.level >= 3) {
+    const f0hint = f0 < 0
+      ? `<small style="color:var(--text-muted)">Tips: F₀ kan vara negativt — det är ett <em>abstrakt</em> starttal, inte ett antal figur-delar.</small>`
+      : `<small style="color:var(--text-muted)">Tänk: om Figur 1 har ${type.countFn(1)} delar, vad hade Figur 0 haft (ett steg bakåt)?</small>`;
+    questions.push({
+      q: `<strong>Utmaning:</strong> Vad är <strong>F₀</strong>, starttalet?<br>
+          ${f0hint}
+          <br><button class="btn-hint" style="margin-top:8px" onclick="revealFig0()">👁 Visa hur Figur 0 ser ut</button>`,
+      answer: f0,
+      isFig0: true,
+      label: 'Starttal F₀', shortLabel: 'F₀ ='
+    });
+  }
+
+  s.current.questions = questions;
+  s.subStep = 0;
+
+  document.getElementById('shp-feedback').className = 'feedback';
+  renderShapeQuestion();
+  updateStats('shp');
+}
+
+function revealFig0() {
+  const slot  = document.getElementById('shp-fig0-slot');
+  const arrow = document.getElementById('shp-fig0-arrow');
+  if (slot)  { slot.style.display  = 'flex'; }
+  if (arrow) { arrow.style.display = 'flex'; }
+}
+
+function renderShapeQuestion() {
+  const s = state.shp;
+  const qs = s.current.questions;
+  const idx = s.subStep;
+
+  if (idx >= qs.length) {
+    s.correct++; s.total++;
+    updateStats('shp');
+    celebrate(
+      `Bra jobbat med ${s.current.type.name}!`,
+      `Alla deluppgifter rätt!`,
+      generateShapes
+    );
+    return;
+  }
+
+  const sub = document.getElementById('shp-sub-questions');
+
+  // Build history table from answered questions
+  let histHTML = '';
+  const answered = qs.slice(0, idx);
+  if (answered.length > 0) {
+    // Check if answered questions are the count-type (n, count) questions — show as table
+    const countRows = answered.filter(q => q.isCount);
+    const otherRows = answered.filter(q => !q.isCount);
+
+    if (countRows.length > 0) {
+      histHTML += `<div class="shp-table-wrap">
+        <table class="shp-history-table">
+          <thead><tr><th>n</th><th>Antal delar</th></tr></thead>
+          <tbody>`;
+      countRows.forEach(q => {
+        histHTML += `<tr><td>${q.figN}</td><td class="shp-answer-cell">${q.answer}</td></tr>`;
+      });
+      histHTML += `</tbody></table></div>`;
+    }
+
+    otherRows.forEach(q => {
+      histHTML += `<div class="shp-answered-row">
+        <span class="shp-answered-label">${q.shortLabel || q.label}</span>
+        <span class="shp-answered-val">${q.answer}</span>
+      </div>`;
+    });
+  }
+
+  // Active question
+  const q = qs[idx];
+  sub.innerHTML = `
+    ${histHTML}
+    <div class="shp-active-question">
+      <div class="question-text" style="margin-bottom:10px">${q.q}</div>
+      <div class="input-row">
+        <input type="number" class="answer-input" id="shp-inp" placeholder="?" autocomplete="off" />
+        <button class="btn-check" onclick="checkShapeSub(${idx})">Kontrollera ✓</button>
+      </div>
+    </div>`;
+
+  document.getElementById('shp-question').innerHTML =
+    `<span style="color:var(--text-muted);font-size:.9rem">Steg ${idx + 1} / ${qs.length}</span>`;
+
+  const inp = document.getElementById('shp-inp');
+  if (inp) {
+    inp.addEventListener('keydown', e => { if (e.key === 'Enter') checkShapeSub(idx); });
+    setTimeout(() => inp.focus(), 50);
+  }
+  document.getElementById('shp-feedback').className = 'feedback';
+}
+
+function checkShapeSub(idx) {
+  const s = state.shp;
+  const q = s.current.questions[idx];
+  const inp = document.getElementById('shp-inp');
+  const val = parseInt(inp.value);
+
+  if (val === q.answer) {
+    let msg = `✓ ${q.answer}`;
+    if (q.isFig0) {
+      msg = `✓ Rätt! F₀ = ${q.answer} — ett abstrakt starttal ett steg bakåt från Figur 1.`;
+      revealFig0();
+    }
+    showFeedback('shp-feedback', msg, true);
+    s.subStep++;
+    setTimeout(() => {
+      document.getElementById('shp-feedback').className = 'feedback';
+      renderShapeQuestion();
+    }, 900);
+  } else {
+    showFeedback('shp-feedback', `Inte rätt — försök igen.`, false);
+    s.total++;
+    updateStats('shp');
+  }
+}
+
+/* ═══════════════════════════════════════════
+   MODE 4 – FORMULA
+═══════════════════════════════════════════ */
+function generateFormula() {
+  const s = state.frm;
+  let d, f0, targetN, targetVal, figType = null;
+
+  if (s.level === 5) {
+    d         = rndNonZero(3, 12);
+    f0        = rnd(-10, 30);
+    targetN   = rnd(20, 80);
+    targetVal = f0 + d * targetN;
+    const showTerms5 = [1,2,3,4].map(n => f0 + d * n);
+    s.current = { d, start: f0, targetN, targetVal, showTerms: showTerms5 };
+    document.getElementById('frm-seq-box').style.display = '';
+    const box5 = document.getElementById('frm-seq-box');
+    box5.innerHTML = '<div class="sequence-label">De första termerna — lös sedan ekvationen för det okända n</div><div class="sequence-items" id="frm-items"></div>';
+    const items5 = document.getElementById('frm-items');
+    showTerms5.forEach((t, i) => {
+      const n = i + 1;
+      if (i > 0) { const a=document.createElement('div'); a.className='seq-arrow'; a.style.flexShrink='0'; a.textContent='→'; items5.appendChild(a); }
+      const wrap=document.createElement('div'); wrap.className='seq-term';
+      const v=document.createElement('div'); v.className='seq-val known'; v.textContent=t;
+      const p=document.createElement('div'); p.className='seq-pos'; p.textContent='n='+n;
+      wrap.appendChild(v); wrap.appendChild(p); items5.appendChild(wrap);
+    });
+    const dd=document.createElement('div'); dd.className='seq-dots to-target'; dd.style.flexShrink='0'; dd.textContent='…'; items5.appendChild(dd);
+    const w5=document.createElement('div'); w5.className='seq-term';
+    const v5=document.createElement('div'); v5.className='seq-val target';
+    v5.style.cssText='background:rgba(240,192,64,.13);border-color:var(--accent);color:var(--accent);box-shadow:0 0 0 4px rgba(240,192,64,.1),0 4px 20px rgba(240,192,64,.12);';
+    v5.textContent=targetVal;
+    const p5=document.createElement('div'); p5.className='seq-pos'; p5.style.color='var(--accent)'; p5.textContent='n=?';
+    w5.appendChild(v5); w5.appendChild(p5); items5.appendChild(w5);
+    buildFormulaWorkArea(5, s.current);
+    document.getElementById('frm-feedback').className='feedback';
+    updateStats('frm');
+    return;
+  }
+
+  if (s.level === 4) {
+    const ft = generateFigureTask();
+    const targetN = rnd(8, 35);
+    const targetVal = ft.countFn(targetN);
+
+    // Hide the number sequence box for image tasks
+    const box = document.getElementById('frm-seq-box');
+    box.innerHTML = '';
+    box.style.display = 'none';
+
+    s.current = { d: ft.d, start: ft.f0, targetN, targetVal, figType: ft };
+    buildFormulaWorkArea(4, s.current);
+    document.getElementById('frm-feedback').className = 'feedback';
+    updateStats('frm');
+    return;
+  }
+
+  // Levels 1–3: number sequence tasks
+  document.getElementById('frm-seq-box').style.display = '';
+
+  if (s.level === 1) {
+    d    = rndNonZero(1, 9);
+    f0   = rnd(1, 15);
+    targetN   = rnd(6, 12);
+    targetVal = f0 + d * targetN;
+  } else if (s.level === 2) {
+    d    = rndNonZero(-6, 12);
+    f0   = rnd(1, 25);
+    targetN   = rnd(20, 80);
+    targetVal = f0 + d * targetN;
+  } else {
+    d    = rndNonZero(1, 8);
+    f0   = rnd(1, 15);
+    targetN   = rnd(10, 50);
+    targetVal = f0 + d * targetN;
+  }
+
+  // showTerms at n=1,2,3,4
+  const showTerms = [1,2,3,4].map(n => f0 + d * n);
+  s.current = { d, start: f0, targetN, targetVal, showTerms };
+
+  // Sequence box — hidden fig0 slot, then n=1..4, then dots, then target
+  const box = document.getElementById('frm-seq-box');
+  box.innerHTML = '<div class="sequence-label">De första termerna &nbsp;(n = 1, 2, 3, 4 …)</div><div class="sequence-items" id="frm-items"></div>';
+  const items = document.getElementById('frm-items');
+
+  // Hidden n=0 slot
+  const fig0slot = document.createElement('div');
+  fig0slot.id = 'frm-seq-fig0-slot';
+  fig0slot.className = 'seq-term';
+  fig0slot.style.cssText = 'display:none;opacity:.85;flex-shrink:0;';
+  const fig0val = document.createElement('div');
+  fig0val.className = 'seq-val';
+  fig0val.style.cssText = 'background:rgba(240,192,64,.1);border:2px dashed var(--accent);color:var(--accent);';
+  fig0val.textContent = f0;
+  const fig0pos = document.createElement('div');
+  fig0pos.className = 'seq-pos';
+  fig0pos.style.color = 'var(--accent)';
+  fig0pos.textContent = 'n=0 (F₀)';
+  fig0slot.appendChild(fig0val);
+  fig0slot.appendChild(fig0pos);
+  items.appendChild(fig0slot);
+
+  const fig0arrow = document.createElement('div');
+  fig0arrow.id = 'frm-seq-fig0-arrow';
+  fig0arrow.className = 'seq-arrow';
+  fig0arrow.style.cssText = 'display:none;color:var(--accent);flex-shrink:0;';
+  fig0arrow.textContent = '→';
+  items.appendChild(fig0arrow);
+
+  showTerms.forEach((t, i) => {
+    const n = i + 1;
+    if (i > 0) { const arr = document.createElement('div'); arr.className = 'seq-arrow'; arr.style.flexShrink = '0'; arr.textContent = '→'; items.appendChild(arr); }
+    const wrap = document.createElement('div'); wrap.className = 'seq-term';
+    const val = document.createElement('div'); val.className = 'seq-val known'; val.textContent = t;
+    const pos = document.createElement('div'); pos.className = 'seq-pos'; pos.textContent = 'n=' + n;
+    wrap.appendChild(val); wrap.appendChild(pos); items.appendChild(wrap);
+  });
+
+  const dots = document.createElement('div');
+  dots.className = 'seq-dots to-target';
+  dots.style.flexShrink = '0';
+  dots.textContent = '…';
+  items.appendChild(dots);
+
+  const wrap2 = document.createElement('div'); wrap2.className = 'seq-term';
+  const val2 = document.createElement('div');
+  if (s.level < 3) {
+    val2.className = 'seq-val target'; val2.textContent = '?'; val2.id = 'sv-big';
+  } else {
+    val2.className = 'seq-val target'; val2.textContent = targetVal;
+    val2.style.cssText += ';background:rgba(240,192,64,.13);border-color:var(--accent);color:var(--accent);box-shadow:0 0 0 4px rgba(240,192,64,.1),0 4px 20px rgba(240,192,64,.12);';
+  }
+  const pos2 = document.createElement('div'); pos2.className = 'seq-pos';
+  pos2.textContent = s.level < 3 ? `n=${targetN}` : `n=?`;
+  if (s.level === 3) pos2.style.color = 'var(--accent)';
+  wrap2.appendChild(val2); wrap2.appendChild(pos2); items.appendChild(wrap2);
+
+  buildFormulaWorkArea(s.level, s.current);
+  document.getElementById('frm-feedback').className = 'feedback';
+  updateStats('frm');
+}
+
+function buildFormulaWorkArea(level, c) {
+  const area = document.getElementById('frm-work-area');
+  const f0note = `<small>F₀ = abstrakt starttal — ett steg bakåt från Figur/Term 1</small>`;
+
+  // Shared: fig0 reveal box (hidden by default)
+  const fig0box = `
+    <div id="frm-fig0-box" style="display:none;margin-top:12px;padding:12px 16px;
+      background:rgba(240,192,64,.07);border:1px dashed var(--accent);border-radius:10px;
+      font-family:'DM Mono',monospace;font-size:.95rem;color:var(--accent)">
+      n=0 &nbsp;→&nbsp; F₀ = <strong id="frm-fig0-val">?</strong>
+      <span style="color:var(--text-muted);font-size:.85rem;margin-left:8px">(abstrakt — ingen verklig figur)</span>
+    </div>`;
+
+  if (level === 1) {
+    area.innerHTML = `
+      <div class="sequence-label" style="text-align:left;margin-bottom:16px">Hitta d och F₀ — sätt sedan ihop formeln</div>
+      <div class="formula-bar" style="margin-bottom:20px">
+        <span class="fb-label">F<sub>n</sub></span>
+        <span class="fb-op">=</span>
+        <span class="fb-slot fixed" id="fb-f0-disp">F₀</span>
+        <span class="fb-op">+</span>
+        <span class="fb-slot fixed" id="fb-d-disp">d</span>
+        <span class="fb-op">·</span>
+        <span class="fb-slot fixed" id="fb-n-disp">n</span>
+      </div>
+      <div class="step-table">
+        <div class="step-row-label">Differensen &nbsp;d<small>F₂ − F₁</small></div>
+        <input type="number" class="step-input" id="frm-s1" placeholder="?" autocomplete="off">
+
+        <div class="step-row-label">Starttalet &nbsp;F₀<small>${f0note}</small></div>
+        <input type="number" class="step-input" id="frm-s2" placeholder="?" autocomplete="off">
+
+        <div class="step-row-label" style="border-top:1px solid var(--border);padding-top:12px;margin-top:4px;color:var(--accent)">
+          Vilket n söker vi?<small style="color:var(--text-muted)">n = ?</small>
+        </div>
+        <input type="number" class="step-input" id="frm-s2b" placeholder="?" autocomplete="off"
+          style="border-color:var(--accent)">
+
+        <div class="step-row-label">F₀ + d · n &nbsp;=&nbsp; F<sub>n</sub></div>
+        <input type="number" class="step-input" id="frm-s3" placeholder="?" autocomplete="off">
+      </div>
+      <div class="frm-buttons">
+        <button class="btn-check" onclick="checkFormula(1)">Kontrollera ✓</button>
+        <button class="btn-hint" onclick="toggleFrmFig0(${c.start},${c.d})">👁 Tal 0</button>
+        <button class="btn-hint" onclick="toggleHint('frm-hint')">💡 Hjälp</button>
+      </div>
+      ${fig0box}
+      <div class="formula-hint" id="frm-hint">
+        d &nbsp;= F₂ − F₁<br>
+        F₀ = F₁ − d &nbsp;(ett steg bakåt)<br>
+        n = ${c.targetN}<br>
+        F<sub>${c.targetN}</sub> = F₀ + d · ${c.targetN} = ${c.targetVal}
+      </div>`;
+    setTimeout(() => {
+      const liveUpdate = () => {
+        const d  = document.getElementById('frm-s1')?.value  || 'd';
+        const f0 = document.getElementById('frm-s2')?.value  || 'F₀';
+        const n  = document.getElementById('frm-s2b')?.value || 'n';
+        document.getElementById('fb-d-disp').textContent  = d;
+        document.getElementById('fb-f0-disp').textContent = f0;
+        document.getElementById('fb-n-disp').textContent  = n;
+      };
+      ['frm-s1','frm-s2','frm-s2b'].forEach(id => {
+        document.getElementById(id)?.addEventListener('input', liveUpdate);
+      });
+    }, 0);
+  } else if (level === 2) {
+    area.innerHTML = `
+      <div class="sequence-label" style="text-align:left;margin-bottom:16px">Beräkna F<sub>${c.targetN}</sub> — fyll i formeln steg för steg</div>
+      <div class="formula-bar" style="margin-bottom:20px">
+        <span class="fb-label">F<sub>n</sub></span>
+        <span class="fb-op">=</span>
+        <span class="fb-slot fixed" id="fb-f0-disp">F₀</span>
+        <span class="fb-op">+</span>
+        <span class="fb-slot fixed" id="fb-d-disp">d</span>
+        <span class="fb-op">·</span>
+        <span class="fb-slot fixed" id="fb-n-disp">n</span>
+      </div>
+      <div class="step-table">
+        <div class="step-row-label">Differensen &nbsp;d<small>F₂ − F₁</small></div>
+        <input type="number" class="step-input" id="frm-s1" placeholder="?" autocomplete="off">
+
+        <div class="step-row-label">Starttalet &nbsp;F₀<small>${f0note}</small></div>
+        <input type="number" class="step-input" id="frm-s2" placeholder="?" autocomplete="off">
+
+        <div class="step-row-label">d · n</div>
+        <input type="number" class="step-input" id="frm-s3" placeholder="?" autocomplete="off">
+
+        <div class="step-row-label" style="border-top:1px solid var(--border);padding-top:12px;margin-top:4px;color:var(--accent)">
+          Vilket n söker vi?<small style="color:var(--text-muted)">n = ?</small>
+        </div>
+        <input type="number" class="step-input" id="frm-s2b" placeholder="?" autocomplete="off"
+          style="border-color:var(--accent)">
+
+        <div class="step-row-label">F₀ + d · n &nbsp;=&nbsp; F<sub>n</sub></div>
+        <input type="number" class="step-input" id="frm-s4" placeholder="?" autocomplete="off">
+      </div>
+      <div class="frm-buttons">
+        <button class="btn-check" onclick="checkFormula(2)">Kontrollera ✓</button>
+        <button class="btn-hint" onclick="toggleFrmFig0(${c.start},${c.d})">👁 Tal 0</button>
+        <button class="btn-hint" onclick="toggleHint('frm-hint')">💡 Hjälp</button>
+      </div>
+      ${fig0box}
+      <div class="formula-hint" id="frm-hint">
+        d &nbsp;= F₂ − F₁<br>
+        F₀ &nbsp;= F₁ − d<br>
+        n = ${c.targetN}, &nbsp; d · n = ${c.d} · ${c.targetN} = ${c.d * c.targetN}<br>
+        F<sub>${c.targetN}</sub> = ${c.start} + ${c.d * c.targetN} = ${c.targetVal}
+      </div>`;
+    setTimeout(() => {
+      const liveUpdate = () => {
+        const d  = document.getElementById('frm-s1')?.value  || 'd';
+        const f0 = document.getElementById('frm-s2')?.value  || 'F₀';
+        const n  = document.getElementById('frm-s2b')?.value || 'n';
+        document.getElementById('fb-d-disp').textContent  = d;
+        document.getElementById('fb-f0-disp').textContent = f0;
+        document.getElementById('fb-n-disp').textContent  = n;
+      };
+      ['frm-s1','frm-s2','frm-s2b'].forEach(id => {
+        document.getElementById(id)?.addEventListener('input', liveUpdate);
+      });
+    }, 0);
+  } else if (level === 3) {
+    // Given targetVal, find n
+    area.innerHTML = `
+      <div class="sequence-label" style="text-align:left;margin-bottom:16px">Fyll i formeln — hitta n när F<sub>n</sub> = ${c.targetVal}</div>
+      ${buildFormulaBarHTML('n', '?', c.start, c.d, c.targetVal, true)}
+      <div class="step-table">
+        <div class="step-row-label">Differensen &nbsp;d<small>F₂ − F₁</small></div>
+        <input type="number" class="step-input" id="frm-s1" placeholder="?" autocomplete="off">
+
+        <div class="step-row-label">Starttalet &nbsp;F₀<small>${f0note}</small></div>
+        <input type="number" class="step-input" id="frm-s2" placeholder="?" autocomplete="off">
+
+        <div class="step-row-label">${c.targetVal} − F₀</div>
+        <input type="number" class="step-input" id="frm-s3" placeholder="?" autocomplete="off">
+
+        <div class="step-row-label">n = (${c.targetVal} − F₀) ÷ d</div>
+        <input type="number" class="step-input" id="frm-s4" placeholder="?" autocomplete="off">
+      </div>
+      <div class="frm-buttons">
+        <button class="btn-check" onclick="checkFormula(3)">Kontrollera ✓</button>
+        <button class="btn-hint" onclick="toggleFrmFig0(${c.start},${c.d})">👁 Tal 0</button>
+        <button class="btn-hint" onclick="toggleHint('frm-hint')">💡 Hjälp</button>
+      </div>
+      ${fig0box}
+      <div class="formula-hint" id="frm-hint">
+        d &nbsp;= F₂ − F₁<br>
+        F₀ &nbsp;= F₁ − d<br>
+        n = (${c.targetVal} − ${c.start}) ÷ ${c.d} = ${c.targetN}
+      </div>`;
+  } else if (level === 4) {
+    // Image task — figures shown above, formula work below
+    buildImageFormulaTask(area, c);
+  } else if (level === 5) {
+    // Solve the equation: given F_val, find n
+    area.innerHTML = `
+      <div class="sequence-label" style="text-align:left;margin-bottom:16px">Lös ekvationen — vilket n ger F<sub>n</sub> = <strong style="color:var(--accent)">${c.targetVal}</strong>?</div>
+
+      <div class="formula-bar" style="margin-bottom:20px">
+        <span class="fb-slot fixed" style="color:var(--accent)">${c.targetVal}</span>
+        <span class="fb-op">=</span>
+        <span class="fb-slot fixed" id="fb-f0-disp">F₀</span>
+        <span class="fb-op">+</span>
+        <span class="fb-slot fixed" id="fb-d-disp">d</span>
+        <span class="fb-op">·</span>
+        <span class="fb-slot fixed" id="fb-n-disp" style="color:var(--accent)">n</span>
+      </div>
+
+      <div class="step-table">
+        <div class="step-row-label">Differensen &nbsp;d<small>F₂ − F₁</small></div>
+        <input type="number" class="step-input" id="frm-s1" placeholder="?" autocomplete="off">
+
+        <div class="step-row-label">Starttalet &nbsp;F₀<small>${f0note}</small></div>
+        <input type="number" class="step-input" id="frm-s2" placeholder="?" autocomplete="off">
+
+        <div class="step-row-label">${c.targetVal} − F₀</div>
+        <input type="number" class="step-input" id="frm-s3" placeholder="?" autocomplete="off">
+
+        <div class="step-row-label">÷ d &nbsp;→&nbsp; n</div>
+        <input type="number" class="step-input" id="frm-s4" placeholder="?" autocomplete="off">
+      </div>
+
+      <div class="frm-buttons" style="margin-top:12px">
+        <button class="btn-check" onclick="checkFormula(5)">Kontrollera ✓</button>
+        <button class="btn-hint" onclick="toggleFrmFig0(${c.start},${c.d})">👁 Tal 0</button>
+        <button class="btn-hint" onclick="toggleHint('frm-hint')">💡 Hjälp</button>
+        <button class="btn-hint" onclick="toggleCalc()">🧮 Miniräknare</button>
+      </div>
+      ${fig0box}
+      <div class="formula-hint" id="frm-hint">
+        d = F₂ − F₁ = ${c.d}<br>
+        F₀ = F₁ − d = ${c.start}<br>
+        ${c.targetVal} − F₀ = ${c.targetVal} − ${c.start} = ${c.targetVal - c.start}<br>
+        n = ${c.targetVal - c.start} ÷ ${c.d} = ${c.targetN}
+      </div>
+
+      <div class="mini-calc" id="mini-calc" style="display:none">
+        <div class="calc-display" id="calc-display">0</div>
+        <div class="calc-grid">
+          ${['7','8','9','÷','4','5','6','×','1','2','3','−','0','±','=','+'].map(k =>
+            `<button class="calc-btn${k==='='?' calc-eq':''}" onclick="calcPress('${k}')">${k}</button>`
+          ).join('')}
+          <button class="calc-btn calc-span2" onclick="calcPress('C')">C</button>
+          <button class="calc-btn calc-span2" onclick="calcPress('⌫')">⌫</button>
+        </div>
+      </div>`;
+
+    setTimeout(() => {
+      const liveUpdate = () => {
+        document.getElementById('fb-d-disp').textContent  = document.getElementById('frm-s1')?.value || 'd';
+        document.getElementById('fb-f0-disp').textContent = document.getElementById('frm-s2')?.value || 'F₀';
+        document.getElementById('fb-n-disp').textContent  = document.getElementById('frm-s4')?.value || 'n';
+      };
+      ['frm-s1','frm-s2','frm-s3','frm-s4'].forEach(id => {
+        document.getElementById(id)?.addEventListener('input', liveUpdate);
+      });
+    }, 0);
+  }
+
+  // Wire Enter key
+  area.querySelectorAll('.step-input').forEach(inp => {
+    inp.addEventListener('keydown', e => {
+      if (e.key === 'Enter') {
+        const lvl = state.frm.level;
+        if (lvl === 4) checkImageFormula();
+        else checkFormula(lvl);
+      }
+    });
+  });
+}
+
+// Builds the interactive formula bar HTML
+// Slots that are unknown get input fields; known slots get styled fixed spans
+function buildFormulaBarHTML(nLabel, nVal, f0Val, dVal, fnVal, fnKnown = false) {
+  const slot = (id, val, title) => {
+    if (val !== '?') {
+      return `<span class="fb-slot fixed" title="${title}">${val}</span>`;
+    }
+    return `<input type="number" class="fb-slot" id="fb-${id}" placeholder="?" title="${title}" autocomplete="off">`;
+  };
+
+  const fn = fnKnown
+    ? `<span class="fb-slot fixed" title="F_n (givet)">${fnVal}</span>`
+    : `<span class="fb-slot fixed" title="F_n (sökt)">${fnVal === '?' ? '?' : fnVal}</span>`;
+
+  return `<div class="formula-bar">
+    <span class="fb-label">F<sub>${nLabel}</sub></span>
+    <span class="fb-op">=</span>
+    ${slot('f0', f0Val, 'Starttalet F₀')}
+    <span class="fb-op">+</span>
+    ${slot('d', dVal, 'Differensen d')}
+    <span class="fb-op">·</span>
+    ${slot('n', nVal, 'Positionen n')}
+  </div>`;
+}
+
+// ══════════════════════════════════════════════════════════════
+//  PROCEDURAL FIGURE GENERATION  (nivå 4 – bilduppgifter)
+//  Varje "ritprofil" vet hur man ritar ett mönster givet n, d, f0.
+//  countFn(n) = f0 + d*n  (alltid aritmetisk)
+//  Om f0 < 1 kan Figur 1 ej ritas → abstrakt representation visas.
+// ══════════════════════════════════════════════════════════════
+
+const COLORS = [
+  { fill:'#7eb3f5', stroke:'#5596d9' },
+  { fill:'#f0c040', stroke:'#c9a030' },
+  { fill:'#5bc8af', stroke:'#3aaa8e' },
+  { fill:'#e07070', stroke:'#b85050' },
+  { fill:'#a78bfa', stroke:'#7c5fe8' },
+  { fill:'#34d399', stroke:'#1aaf78' },
+  { fill:'#fbbf24', stroke:'#d97706' },
+  { fill:'#f87171', stroke:'#dc2626' },
+];
+
+// Returns a shuffled color index based on profile seed
+function pickColor(seed) { return COLORS[seed % COLORS.length]; }
+
+// Draw a single square cell
+function cell(ctx, col, row, sz, gap, pad, color) {
+  const x = pad + col * (sz + gap);
+  const y = pad + row * (sz + gap);
+  ctx.fillStyle = color.fill;
+  ctx.strokeStyle = color.stroke;
+  ctx.lineWidth = 1.2;
+  ctx.fillRect(x, y, sz, sz);
+  ctx.strokeRect(x, y, sz, sz);
+}
+
+function setupCanvas(canvas, cols, rows, sz=14, gap=2, pad=6) {
+  canvas.width  = cols * (sz + gap) - gap + pad * 2;
+  canvas.height = rows * (sz + gap) - gap + pad * 2;
+  canvas.getContext('2d').clearRect(0, 0, canvas.width, canvas.height);
+  return { ctx: canvas.getContext('2d'), sz, gap, pad };
+}
+
+// ── Abstrakt canvas (visas när f0 < 1 och Figur 1 ej ritar sig snyggt) ──
+function drawAbstract(canvas, n, count, color) {
+  const sz = 14, gap = 2, pad = 6;
+  // Draw a row of count squares capped at 10, then show "×count" label
+  const show = Math.min(count, 10);
+  const { ctx } = setupCanvas(canvas, Math.max(show, 4), 1, sz, gap, pad);
+  for (let i = 0; i < show; i++) cell(ctx, i, 0, sz, gap, pad, color);
+  if (count > 10) {
+    ctx.fillStyle = color.fill;
+    ctx.font = 'bold 11px DM Mono, monospace';
+    ctx.fillText(`(${count})`, pad + show * (sz + gap) - 4, pad + sz / 2 + 4);
+  }
+}
+
+// ─────────────────────────────────────────────
+//  10 RITPROFILER  — varje profil är en funktion
+//  drawProfile(canvas, n, d, f0, colorIdx)
+//  n  = figure number (1,2,3)
+//  count = f0 + d*n = total cells
+// ─────────────────────────────────────────────
+
+// 1. Horisontell rad  (count rutor i rad)
+function profileRow(canvas, n, d, f0, ci) {
+  const count = f0 + d * n;
+  const color = pickColor(ci);
+  if (count < 1) { drawAbstract(canvas, n, count, color); return; }
+  const { ctx, sz, gap, pad } = setupCanvas(canvas, count, 1);
+  for (let i = 0; i < count; i++) cell(ctx, i, 0, sz, gap, pad, color);
+}
+
+// 2. Vertikal stapel
+function profileCol(canvas, n, d, f0, ci) {
+  const count = f0 + d * n;
+  const color = pickColor(ci);
+  if (count < 1) { drawAbstract(canvas, n, count, color); return; }
+  const { ctx, sz, gap, pad } = setupCanvas(canvas, 1, count);
+  for (let i = 0; i < count; i++) cell(ctx, 0, i, sz, gap, pad, color);
+}
+
+// 3. Trappstege uppåt: kolumn k har k rutor (k=1..n), totalt n(n+1)/2 — ej aritmetisk!
+// Istället: trappstege med fast stapelhöjd = count/n (approximation om d ej passar, skippa)
+// Vi gör en annan variant: grundrad av f0 + horisontell rad av d*n extra
+function profileLBase(canvas, n, d, f0, ci) {
+  // L-form: bas-rad av (f0) + extra rad av (d*n) ovanpå
+  // countFn = f0 + d*n
+  const count = f0 + d * n;
+  const color = pickColor(ci);
+  if (count < 1 || f0 < 1) { drawAbstract(canvas, n, count, color); return; }
+  // base row = f0, extra on top = d*n  → total cols = max(f0, d*n), 2 rows
+  const base = f0, extra = d * n;
+  const cols = Math.max(base, extra);
+  const { ctx, sz, gap, pad } = setupCanvas(canvas, cols, 2);
+  for (let i = 0; i < base;  i++) cell(ctx, i, 1, sz, gap, pad, color); // bottom row
+  for (let i = 0; i < extra; i++) cell(ctx, i, 0, sz, gap, pad, color); // top row
+}
+
+// 4. Rektangel: d rader × n kolonner + f0 extra  (rita f0 som extra celler i sista rad)
+function profileRect(canvas, n, d, f0, ci) {
+  const count = f0 + d * n;
+  const color = pickColor(ci);
+  if (count < 1) { drawAbstract(canvas, n, count, color); return; }
+  // rows = d (fixed), cols grows with n
+  const rows = Math.max(d, 1);
+  const baseCols = n;
+  const extra = f0; // extra cells in first row (can be negative → skip)
+  const totalCols = baseCols + (extra > 0 ? 1 : 0);
+  const { ctx, sz, gap, pad } = setupCanvas(canvas, Math.max(totalCols, 1), rows);
+  for (let r = 0; r < rows; r++)
+    for (let c = 0; c < baseCols; c++) cell(ctx, c, r, sz, gap, pad, color);
+  // draw f0 extra cells in leftmost extra column
+  if (extra > 0) {
+    for (let r = 0; r < Math.min(extra, rows); r++) cell(ctx, baseCols, r, sz, gap, pad, color);
+  }
+}
+
+// 5. Kors: mitt + d/4 armar (fungerar bäst med d=4)
+function profileCross(canvas, n, d, f0, ci) {
+  const count = f0 + d * n;
+  const color = pickColor(ci);
+  if (count < 1) { drawAbstract(canvas, n, count, color); return; }
+  const arm = n; // armar av längd n
+  const sz = 12, gap = 1, pad = 4;
+  const size = (2 * arm + 1);
+  canvas.width  = size * (sz + gap) + pad * 2;
+  canvas.height = size * (sz + gap) + pad * 2;
+  const ctx = canvas.getContext('2d');
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  const cx = arm, cy = arm;
+  const draw = (c, r) => cell(ctx, c, r, sz, gap, pad, color);
+  draw(cx, cy);
+  for (let i = 1; i <= arm; i++) {
+    draw(cx+i, cy); draw(cx-i, cy); draw(cx, cy+i); draw(cx, cy-i);
+  }
+}
+
+// 6. U-form: 2 vertikala sidor av höjd n + bottenrad av (d - 2*n) bredd
+// Enklare: 2 vertikala kolonner av höjd n, + 1 bottenrad av bredd 2  → count = 2n + botten
+// Vi gör: ramens 3 sidor, bredd = d/2, höjd = n
+function profileU(canvas, n, d, f0, ci) {
+  const count = f0 + d * n;
+  const color = pickColor(ci);
+  if (count < 1 || f0 < 0) { drawAbstract(canvas, n, count, color); return; }
+  const width = Math.max(Math.round(d / 2), 2);
+  const height = n + 1;
+  const { ctx, sz, gap, pad } = setupCanvas(canvas, width, height);
+  // left col + right col
+  for (let r = 0; r < height; r++) {
+    cell(ctx, 0, r, sz, gap, pad, color);
+    if (width > 1) cell(ctx, width - 1, r, sz, gap, pad, color);
+  }
+  // bottom row
+  for (let c = 1; c < width - 1; c++) cell(ctx, c, height - 1, sz, gap, pad, color);
+}
+
+// 7. Växande ram (border of n×n square)
+function profileFrame(canvas, n, d, f0, ci) {
+  const count = f0 + d * n;
+  const color = pickColor(ci);
+  if (count < 1) { drawAbstract(canvas, n, count, color); return; }
+  const size = n + 2; // frame side length grows
+  const { ctx, sz, gap, pad } = setupCanvas(canvas, size, size);
+  for (let r = 0; r < size; r++)
+    for (let c = 0; c < size; c++)
+      if (r === 0 || r === size-1 || c === 0 || c === size-1)
+        cell(ctx, c, r, sz, gap, pad, color);
+}
+
+// 8. Diagonal: celler längs diagonalen + d extra per steg
+function profileDiag(canvas, n, d, f0, ci) {
+  const count = f0 + d * n;
+  const color = pickColor(ci);
+  if (count < 1) { drawAbstract(canvas, n, count, color); return; }
+  // Draw n+f0 cells diagonally
+  const len = Math.min(count, 12);
+  const { ctx, sz, gap, pad } = setupCanvas(canvas, len, len, 12, 1, 4);
+  for (let i = 0; i < len; i++) cell(ctx, i, i, 12, 1, 4, color);
+}
+
+// 9. Dubbelrad med steg: 2 rader, kolumn k ritas om k ≤ n; extra kolumner för f0
+function profileDouble(canvas, n, d, f0, ci) {
+  const count = f0 + d * n;
+  const color = pickColor(ci);
+  if (count < 1) { drawAbstract(canvas, n, count, color); return; }
+  const cols = Math.ceil(count / 2);
+  const rows = 2;
+  const { ctx, sz, gap, pad } = setupCanvas(canvas, cols, rows);
+  let drawn = 0;
+  outer: for (let c = 0; c < cols; c++)
+    for (let r = 0; r < rows; r++) {
+      if (drawn >= count) break outer;
+      cell(ctx, c, r, sz, gap, pad, color);
+      drawn++;
+    }
+}
+
+// 10. T-form: bred topprad + vertikal stam
+function profileT(canvas, n, d, f0, ci) {
+  const count = f0 + d * n;
+  const color = pickColor(ci);
+  if (count < 1) { drawAbstract(canvas, n, count, color); return; }
+  const topW = Math.max(n + 1, 2);
+  const stemH = n;
+  const cols = topW;
+  const rows = stemH + 1;
+  const { ctx, sz, gap, pad } = setupCanvas(canvas, cols, rows);
+  // top row
+  for (let c = 0; c < topW; c++) cell(ctx, c, 0, sz, gap, pad, color);
+  // stem (center column)
+  const mid = Math.floor(topW / 2);
+  for (let r = 1; r <= stemH; r++) cell(ctx, mid, r, sz, gap, pad, color);
+}
+
+// Map of all profiles
+const PROFILES = [
+  profileRow, profileCol, profileLBase, profileRect,
+  profileCross, profileU, profileFrame, profileDiag,
+  profileDouble, profileT
+];
+
+// Profile names for display
+const PROFILE_NAMES = [
+  'Horisontell rad', 'Vertikal stapel', 'L-form (bas + topp)',
+  'Rektangel', 'Kors', 'U-form', 'Växande ram',
+  'Diagonal', 'Dubbelrad', 'T-form'
+];
+
+// ── Procedurellt genererad figur ──
+//
+// FLEXIBLE profiles: draw exactly count = f0 + d*n cells — accept any d/f0
+// FIXED profiles: geometry hard-codes a specific arithmetic formula — must use
+//   their own (d, f0) so that countFn always matches what is drawn.
+//
+function generateFigureTask() {
+  const colorIdx = Math.floor(Math.random() * COLORS.length);
+
+  // Fixed-geometry profiles with their own d and f0
+  const fixedEntries = [
+    { name: 'Kors',         drawFn: profileCross,  d: 4, f0: 1  }, // 4n+1
+    { name: 'Växande ram',  drawFn: profileFrame,  d: 4, f0: 4  }, // 4n+4
+    { name: 'T-form',       drawFn: profileT,      d: 2, f0: 1  }, // 2n+1
+    { name: 'U-form',       drawFn: profileU,      d: 2, f0: 2  }, // 2n+2 (2 sides height n+1 + base)
+    { name: 'Diagonal',     drawFn: profileDiag,   d: 1, f0: 0  }, // n (draws n cells along diagonal)
+  ];
+
+  // Flexible profiles: drawing code uses count = f0 + d*n directly
+  const dChoices = [1, 1, 2, 2, 3, 4, 5];
+  const flexD  = dChoices[Math.floor(Math.random() * dChoices.length)];
+  const flexF0 = Math.floor(Math.random() * 14) - 5; // -5 to 8
+
+  const flexEntries = [
+    { name: 'Horisontell rad',   drawFn: profileRow,    d: flexD, f0: flexF0 },
+    { name: 'Vertikal stapel',   drawFn: profileCol,    d: flexD, f0: flexF0 },
+    { name: 'L-form (bas+topp)', drawFn: profileLBase,  d: flexD, f0: Math.max(flexF0, 1) },
+    { name: 'Dubbelrad',         drawFn: profileDouble, d: flexD, f0: flexF0 },
+  ];
+
+  const allEntries = [...fixedEntries, ...flexEntries];
+  const entry = allEntries[Math.floor(Math.random() * allEntries.length)];
+
+  const { name, drawFn, d, f0 } = entry;
+  const countFn  = n => f0 + d * n;
+  const drawWrap = (canvas, n) => drawFn(canvas, n, d, f0, colorIdx);
+  const isAbstract = f0 + d < 1;
+
+  return { name, drawFn: drawWrap, countFn, d, f0, isAbstract };
+}
+
+function buildImageFormulaTask(area, c) {
+  const ft = c.figType;
+  const targetN = c.targetN;
+  const f0 = ft.f0;
+  const isAbstract = ft.isAbstract;
+
+  // Figure display header
+  let figHTML = '<div class="frm-figure-row" id="frm-img-row">';
+  for (let n = 1; n <= 3; n++) {
+    figHTML += `<div class="frm-figure-group">
+      <canvas id="frm-img-canvas-${n}" style="border-radius:8px;background:rgba(255,255,255,.03)"></canvas>
+      <div class="frm-figure-lbl">Figur ${n}&nbsp;(n=${n})</div>
+    </div>`;
+    if (n < 3) figHTML += `<div style="color:var(--text-dim);font-size:1.2rem;padding-bottom:20px">→</div>`;
+  }
+  figHTML += '</div>';
+
+  // Abstract notice
+  const abstractNote = isAbstract
+    ? `<div style="margin:0 0 14px;padding:10px 14px;background:rgba(240,192,64,.08);border:1px dashed var(--accent);border-radius:10px;font-size:.9rem;color:var(--accent)">
+        ⚠️ <strong>Abstrakt mönster</strong> — Figur 0 och möjligen Figur 1 kan inte ritas eftersom starttalet F₀ = ${f0} är negativt.
+        Räkna differensen d från de synliga figurerna och beräkna F₀ algebraiskt.
+       </div>` : '';
+
+  const f0note = f0 < 0
+    ? `<small>Obs: F₀ är negativt här — det är OK! Räkna bakåt från Figur 1.</small>`
+    : `<small>Räkna ett steg bakåt från Figur 1</small>`;
+
+  area.innerHTML = `
+    <div class="sequence-label" style="text-align:left;margin-bottom:10px">${ft.name} — hur många delar har Figur <strong style="color:var(--accent)">${targetN}</strong>?</div>
+    ${abstractNote}
+    ${figHTML}
+
+    <div class="formula-bar" style="margin-bottom:20px">
+      <span class="fb-label">F<sub>n</sub></span>
+      <span class="fb-op">=</span>
+      <span class="fb-slot fixed" id="fb-img-f0-disp">F₀</span>
+      <span class="fb-op">+</span>
+      <span class="fb-slot fixed" id="fb-img-d-disp">d</span>
+      <span class="fb-op">·</span>
+      <span class="fb-slot fixed" title="n">n</span>
+    </div>
+
+    <div class="step-table">
+      <div class="step-row-label">Figur 1 — antal delar</div>
+      <input type="number" class="step-input" id="frm-img-f1" placeholder="?" autocomplete="off">
+
+      <div class="step-row-label">Figur 2 — antal delar</div>
+      <input type="number" class="step-input" id="frm-img-f2" placeholder="?" autocomplete="off">
+
+      <div class="step-row-label">Differensen &nbsp;d<small>Figur 2 − Figur 1</small></div>
+      <input type="number" class="step-input" id="frm-img-d" placeholder="?" autocomplete="off">
+
+      <div class="step-row-label">Starttalet &nbsp;F₀<small>${f0note}</small></div>
+      <input type="number" class="step-input" id="frm-img-f0" placeholder="?" autocomplete="off">
+
+      <div class="step-row-label" style="border-top:1px solid var(--border);padding-top:12px;margin-top:4px;color:var(--accent)">
+        Vilket figurnummer söker vi?<small style="color:var(--text-muted)">Skriv in n-värdet</small>
+      </div>
+      <input type="number" class="step-input" id="frm-img-n" placeholder="?" autocomplete="off"
+        style="border-color:var(--accent)">
+
+      <div class="step-row-label">F₀ + d · n</div>
+      <input type="number" class="step-input" id="frm-img-fn" placeholder="?" autocomplete="off">
+    </div>
+    <div class="frm-buttons">
+      <button class="btn-check" onclick="checkImageFormula()">Kontrollera ✓</button>
+      <button class="btn-hint" onclick="toggleHint('frm-img-hint')">💡 Hjälp</button>
+    </div>
+    <div class="formula-hint" id="frm-img-hint">
+      1. Räkna Figur 1 och Figur 2<br>
+      2. d = Figur 2 − Figur 1 = ${ft.d}<br>
+      3. F₀ = Figur 1 − d = ${ft.countFn(1)} − ${ft.d} = ${f0}<br>
+      4. Skriv in n = ${targetN}<br>
+      5. F<sub>${targetN}</sub> = ${f0} + ${ft.d} · ${targetN} = ${c.targetVal}
+    </div>`;
+
+  // Live-update formula bar
+  const dInp  = document.getElementById('frm-img-d');
+  const f0Inp = document.getElementById('frm-img-f0');
+  const dDisp  = document.getElementById('fb-img-d-disp');
+  const f0Disp = document.getElementById('fb-img-f0-disp');
+  if (dInp)  dInp.addEventListener('input',  () => { dDisp.textContent  = dInp.value  || 'd';  });
+  if (f0Inp) f0Inp.addEventListener('input', () => { f0Disp.textContent = f0Inp.value || 'F₀'; });
+
+  // Draw canvases
+  setTimeout(() => {
+    for (let n = 1; n <= 3; n++) {
+      const cvs = document.getElementById('frm-img-canvas-' + n);
+      if (cvs) ft.drawFn(cvs, n);
+    }
+  }, 0);
+}
+
+function checkImageFormula() {
+  const s = state.frm;
+  const c = s.current;
+  const ft = c.figType;
+  const f0 = ft.f0;
+  let allOk = true;
+
+  const mark = (id, correct) => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    const ok = parseInt(el.value) === correct;
+    el.classList.toggle('ok', ok);
+    el.classList.toggle('bad', !ok);
+    if (!ok) allOk = false;
+  };
+
+  mark('frm-img-f1', ft.countFn(1));
+  mark('frm-img-f2', ft.countFn(2));
+  mark('frm-img-d',  ft.d);
+  mark('frm-img-f0', f0);
+  mark('frm-img-n',  c.targetN);
+  mark('frm-img-fn', c.targetVal);
+
+  s.total++;
+  if (allOk) {
+    s.correct++;
+    updateStats('frm');
+    showFeedback('frm-feedback',
+      `✓ Rätt! F_n = ${f0} + ${ft.d}·n &nbsp;→&nbsp; F<sub>${c.targetN}</sub> = ${c.targetVal}`, true);
+    if (s.correct % 3 === 0) {
+      setTimeout(() => celebrate(`${s.correct} rätt i Formelläget!`, `${s.correct} / ${s.total}`, generateFormula), 700);
+    } else {
+      setTimeout(() => { document.getElementById('frm-feedback').className = 'feedback'; generateFormula(); }, 2400);
+    }
+  } else {
+    updateStats('frm');
+    showFeedback('frm-feedback', `Inte alla steg är rätt — röda fält behöver korrigeras.`, false);
+  }
+}
+
+function toggleFrmFig0(f0, d) {
+  const box = document.getElementById('frm-fig0-box');
+  const val = document.getElementById('frm-fig0-val');
+  // Also reveal fig0 slot in sequence bar
+  const slot  = document.getElementById('frm-seq-fig0-slot');
+  const arrow = document.getElementById('frm-seq-fig0-arrow');
+  if (!box) return;
+  const isHidden = box.style.display === 'none';
+  box.style.display = isHidden ? 'block' : 'none';
+  if (val) val.textContent = f0;
+  if (slot)  slot.style.display  = isHidden ? 'flex'  : 'none';
+  if (arrow) arrow.style.display = isHidden ? 'flex'  : 'none';
+}
+
+function toggleHint(id) {
+  const el = document.getElementById(id);
+  el.classList.toggle('show');
+}
+
+function checkFormula(level) {
+  const s = state.frm;
+  const c = s.current;
+  let allOk = true;
+  const mark = (id, correct) => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    const ok = parseInt(el.value) === correct;
+    el.classList.toggle('ok', ok); el.classList.toggle('bad', !ok);
+    if (!ok) allOk = false;
+  };
+
+  // frm-s1 = d, frm-s2 = f0, frm-s2b = n (levels 1&2), frm-s3 = intermediate, frm-s4 = final (levels 2,3)
+  if (level === 1) {
+    mark('frm-s1', c.d);
+    mark('frm-s2', c.start);
+    mark('frm-s2b', c.targetN);
+    mark('frm-s3', c.targetVal);
+  } else if (level === 2) {
+    mark('frm-s1', c.d);
+    mark('frm-s2', c.start);
+    mark('frm-s3', c.d * c.targetN);
+    mark('frm-s2b', c.targetN);
+    mark('frm-s4', c.targetVal);
+  } else {
+    // level 3 and 5 both solve for n
+    mark('frm-s1', c.d);
+    mark('frm-s2', c.start);
+    mark('frm-s3', c.targetVal - c.start);
+    mark('frm-s4', c.targetN);
+  }
+
+  s.total++;
+  if (allOk) {
+    s.correct++;
+    updateStats('frm');
+    toggleFrmFig0(c.start, c.d);
+    const sv = document.getElementById('sv-big');
+    if (sv) {
+      sv.textContent = level < 3 ? c.targetVal : c.targetN;
+      sv.className = 'seq-val target';
+      sv.style.cssText = 'background:rgba(91,200,175,.2);border-color:var(--accent2);color:var(--accent2);box-shadow:0 0 0 4px rgba(91,200,175,.15),0 4px 20px rgba(91,200,175,.18);';
+    }
+    showFeedback('frm-feedback',
+      `✓ Perfekt! F₀ = ${c.start}, d = ${c.d} &nbsp;→&nbsp; F_${c.targetN} = ${c.targetVal}`, true);
+    if (s.correct % 3 === 0) {
+      setTimeout(() => celebrate(`${s.correct} rätt i Formelläget!`, `${s.correct} / ${s.total}`, generateFormula), 700);
+    } else {
+      setTimeout(() => { document.getElementById('frm-feedback').className = 'feedback'; generateFormula(); }, 2200);
+    }
+  } else {
+    updateStats('frm');
+    showFeedback('frm-feedback', `Inte alla steg är rätt — de markerade röda fälten behöver korrigeras.`, false);
+  }
+}
+
+/* ═══════════════════════════════════════════
+   MODE 5 – TABLE (Teckna uttrycket)
+═══════════════════════════════════════════ */
+
+function generateTable() {
+  const s = state.tbl;
+  s.current = null;
+  tblSignPositive = true;
+  initRowSigns();
+
+  // Hide figure box by default
+  const figBox = document.getElementById('tbl-figure-box');
+  const seqBox = document.getElementById('tbl-seq-box');
+  figBox.style.display = 'none';
+  seqBox.style.display = 'none';
+
+  let d, f0, terms, figTask = null;
+
+  if (s.level === 1) {
+    d  = rnd(1, 9);
+    f0 = rnd(1, 15);
+  } else if (s.level === 2) {
+    d  = rndNonZero(-7, -1);
+    f0 = rnd(10, 40);
+  } else {
+    figTask = generateFigureTask();
+    d  = figTask.d;
+    f0 = figTask.f0;
+  }
+
+  terms = [1, 2, 3, 4].map(n => f0 + d * n);
+  s.current = { d, f0, terms, figTask };
+
+  // Show figure canvases for level 3
+  if (s.level === 3 && figTask) {
+    figBox.style.display = '';
+    document.getElementById('tbl-fig-label').textContent = figTask.name + ' — Figur 1 · Figur 2 · Figur 3 · Figur 4';
+    const canvasRow = document.getElementById('tbl-canvases');
+    canvasRow.innerHTML = '';
+    for (let n = 1; n <= 4; n++) {
+      const grp = document.createElement('div'); grp.className = 'shape-group';
+      const cvs = document.createElement('canvas'); cvs.id = 'tbl-canvas-' + n;
+      cvs.style.cssText = 'border-radius:8px;background:rgba(255,255,255,.03)';
+      const lbl = document.createElement('div'); lbl.className = 'shape-label'; lbl.textContent = 'Figur ' + n;
+      grp.appendChild(cvs); grp.appendChild(lbl); canvasRow.appendChild(grp);
+      if (n < 4) { const arr = document.createElement('div'); arr.style.cssText = 'color:var(--text-dim);font-size:1.2rem;padding-bottom:20px'; arr.textContent = '→'; canvasRow.appendChild(arr); }
+    }
+    setTimeout(() => {
+      for (let n = 1; n <= 4; n++) figTask.drawFn(document.getElementById('tbl-canvas-' + n), n);
+    }, 0);
+  }
+
+  // Show talföljd for levels 1-2
+  if (s.level < 3) {
+    seqBox.style.display = '';
+    seqBox.innerHTML = '<div class="sequence-label">Talföljden</div><div class="sequence-items" id="tbl-seq-items"></div>';
+    const items = document.getElementById('tbl-seq-items');
+    terms.forEach((t, i) => {
+      if (i > 0) { const a = document.createElement('div'); a.className='seq-arrow'; a.style.flexShrink='0'; a.textContent='→'; items.appendChild(a); }
+      const wrap = document.createElement('div'); wrap.className='seq-term';
+      const v = document.createElement('div'); v.className='seq-val known'; v.textContent=t;
+      const p = document.createElement('div'); p.className='seq-pos'; p.textContent='n='+(i+1);
+      wrap.appendChild(v); wrap.appendChild(p); items.appendChild(wrap);
+    });
+  }
+
+  buildTableWorkArea(s.current, s.level);
+  document.getElementById('tbl-feedback').className = 'feedback';
+  updateStats('tbl');
+}
+
+function buildTableWorkArea(c, level) {
+  const area = document.getElementById('tbl-work-area');
+  const absF0 = Math.abs(c.f0);
+  const signChar = c.f0 >= 0 ? '+' : '−';
+
+  const prompt = level === 3
+    ? `<div class="sequence-label" style="text-align:left;margin-bottom:16px">Räkna antalet delar per figur och fyll i beräkningskolumnen — en rad i taget.</div>`
+    : `<div class="sequence-label" style="text-align:left;margin-bottom:16px">Fyll i beräkningskolumnen rad för rad. Vad multipliceras med figurens nummer, och vad korrigeras?</div>`;
+
+  // Table rows n=1..4: result is given, expression is inputs
+  let rows = '';
+  [1, 2, 3, 4].forEach(n => {
+    const result = c.f0 + c.d * n;
+    rows += `
+      <tr id="tbl-row-${n}">
+        <td class="td-n">${n}</td>
+        <td>
+          <div class="expr-cell">
+            <input type="number" class="expr-inp tbl-d-cell" id="tbl-d-${n}" placeholder="?" autocomplete="off" data-n="${n}">
+            <span class="expr-op">·</span>
+            <span class="expr-op td-n" style="font-size:1.1rem;color:var(--text)">${n}</span>
+            <button class="sign-toggle" id="tbl-sign-${n}" onclick="toggleRowSign(${n})" tabindex="-1">+</button>
+            <input type="number" class="expr-inp tbl-f0-cell" id="tbl-f0-${n}" placeholder="?" autocomplete="off" data-n="${n}">
+          </div>
+        </td>
+        <td class="td-result" id="tbl-res-${n}">${result}</td>
+      </tr>`;
+  });
+
+  // Abstract n-row — two text inputs for the expression d·n ± F₀
+  rows += `
+    <tr class="n-abstract">
+      <td class="td-n" style="color:var(--accent2);font-style:italic;font-size:1.1rem">n</td>
+      <td>
+        <div class="expr-cell">
+          <input type="number" class="expr-inp tbl-d-cell" id="tbl-d-n" placeholder="?" autocomplete="off">
+          <span class="expr-op">·</span>
+          <span class="expr-op" style="font-family:'DM Mono',monospace;font-size:1.05rem;color:var(--accent2)">n</span>
+          <button class="sign-toggle" id="tbl-sign-n" onclick="toggleRowSign('n')" tabindex="-1">+</button>
+          <input type="number" class="expr-inp tbl-f0-cell" id="tbl-f0-n" placeholder="?" autocomplete="off">
+        </div>
+      </td>
+      <td class="td-result n-row">F<sub>n</sub></td>
+    </tr>`;
+
+  const table = `
+    <table class="expr-table">
+      <thead><tr>
+        <th style="width:52px">n</th>
+        <th>Beräkning</th>
+        <th style="width:90px">Resultat</th>
+      </tr></thead>
+      <tbody>${rows}</tbody>
+    </table>`;
+
+  const checkBtn = `
+    <div class="frm-buttons" style="margin-top:4px">
+      <button class="btn-check" onclick="checkTable()">Kontrollera ✓</button>
+      <button class="btn-hint" onclick="toggleHint('tbl-hint')">💡 Hjälp</button>
+    </div>
+    <div class="formula-hint" id="tbl-hint">
+      d = ${c.d}&nbsp;&nbsp;·&nbsp;&nbsp;F₀ = ${c.f0}<br>
+      Kontrollera: d · 1 ${signChar} ${absF0} = ${c.f0 + c.d}<br>
+      Generell formel: F<sub>n</sub> = ${c.d} · n ${signChar} ${absF0}
+    </div>
+    <div class="expr-formula-reveal" id="tbl-formula-reveal"></div>`;
+
+  area.innerHTML = prompt + table + checkBtn;
+
+  // Focus first input, wire Enter to advance to next row
+  const allInputs = area.querySelectorAll('.expr-inp');
+  allInputs.forEach((inp, idx) => {
+    inp.addEventListener('keydown', e => {
+      if (e.key === 'Enter') {
+        const next = allInputs[idx + 1];
+        if (next) next.focus();
+        else checkTable();
+      }
+    });
+  });
+  setTimeout(() => area.querySelector('#tbl-d-1')?.focus(), 80);
+}
+
+// Per-row sign state: keys '1','2','3','4','n'
+let rowSigns = {};
+
+function initRowSigns() {
+  rowSigns = { 1: true, 2: true, 3: true, 4: true, n: true };
+}
+
+function toggleRowSign(n) {
+  rowSigns[n] = !rowSigns[n];
+  const btn = document.getElementById('tbl-sign-' + n);
+  if (btn) {
+    btn.textContent = rowSigns[n] ? '+' : '−';
+    btn.classList.toggle('neg', !rowSigns[n]);
+  }
+}
+
+function checkTable() {
+  const s = state.tbl;
+  const c = s.current;
+  if (!c) return;
+  s.total++;
+
+  let allOk = true;
+
+  const checkRow = (n) => {
+    const dInp  = document.getElementById('tbl-d-'  + n);
+    const f0Inp = document.getElementById('tbl-f0-' + n);
+    if (!dInp || !f0Inp) return false;
+
+    const dVal  = dInp.value  !== '' ? parseInt(dInp.value)  : NaN;
+    const f0Raw = f0Inp.value !== '' ? parseInt(f0Inp.value) : NaN;
+    const sign  = rowSigns[n] !== false; // true = +, false = −
+    const f0Val = sign ? f0Raw : -f0Raw;
+
+    const dOk  = dVal  === c.d;
+    const f0Ok = f0Val === c.f0;
+    const rowOk = dOk && f0Ok;
+
+    dInp.className  = 'expr-inp tbl-d-cell'  + (isNaN(dVal)  ? '' : dOk  ? ' ok' : ' bad');
+    f0Inp.className = 'expr-inp tbl-f0-cell' + (isNaN(f0Raw) ? '' : f0Ok ? ' ok' : ' bad');
+    return rowOk;
+  };
+
+  [1, 2, 3, 4, 'n'].forEach(n => {
+    if (!checkRow(n)) allOk = false;
+  });
+
+  if (allOk) {
+    s.correct++;
+    updateStats('tbl');
+
+    const absF0  = Math.abs(c.f0);
+    const signCh = c.f0 >= 0 ? '+' : '−';
+    const reveal = document.getElementById('tbl-formula-reveal');
+    reveal.innerHTML = `✓ &nbsp; F<sub>n</sub> = ${c.d} · n ${signCh} ${absF0}`;
+    reveal.classList.add('show');
+
+    showFeedback('tbl-feedback',
+      `✓ Perfekt! d = ${c.d}, F₀ = ${c.f0} → F<sub>n</sub> = ${c.d} · n ${signCh} ${absF0}`, true);
+
+    if (s.correct % 3 === 0) {
+      setTimeout(() => celebrate(`${s.correct} rätt i Teckna uttrycket!`, `${s.correct} / ${s.total}`, generateTable), 700);
+    } else {
+      setTimeout(() => {
+        document.getElementById('tbl-feedback').className = 'feedback';
+        initRowSigns();
+        generateTable();
+      }, 2400);
+    }
+  } else {
+    updateStats('tbl');
+    showFeedback('tbl-feedback', 'Inte alla rader stämmer — kontrollera de röda fälten.', false);
+  }
+}
+
+/* ── Mini-calculator ── */
+let calcVal = '', calcPrev = '', calcOp = '', calcFresh = false;
+
+function toggleCalc() {
+  const el = document.getElementById('mini-calc');
+  if (!el) return;
+  el.style.display = el.style.display === 'none' ? 'block' : 'none';
+}
+
+function calcPress(k) {
+  const disp = document.getElementById('calc-display');
+  if (!disp) return;
+
+  if (k === 'C') { calcVal = ''; calcPrev = ''; calcOp = ''; calcFresh = false; disp.textContent = '0'; return; }
+  if (k === '⌫') { calcVal = calcVal.slice(0,-1); disp.textContent = calcVal || '0'; return; }
+  if (k === '±') { calcVal = calcVal.startsWith('-') ? calcVal.slice(1) : (calcVal ? '-'+calcVal : ''); disp.textContent = calcVal || '0'; return; }
+
+  if ('0123456789.'.includes(k)) {
+    if (calcFresh) { calcVal = ''; calcFresh = false; }
+    if (k === '.' && calcVal.includes('.')) return;
+    calcVal += k;
+    disp.textContent = calcVal;
+    return;
+  }
+
+  if (k === '=') {
+    if (!calcOp || calcPrev === '') return;
+    const a = parseFloat(calcPrev), b = parseFloat(calcVal);
+    let res;
+    if (calcOp === '+') res = a + b;
+    else if (calcOp === '−') res = a - b;
+    else if (calcOp === '×') res = a * b;
+    else if (calcOp === '÷') res = b !== 0 ? a / b : 'Fel';
+    calcVal = (Number.isInteger(res) ? res : parseFloat(res.toFixed(6))).toString();
+    disp.textContent = calcVal;
+    calcOp = ''; calcPrev = ''; calcFresh = true;
+    return;
+  }
+
+  // operator
+  if (calcVal !== '') {
+    if (calcPrev !== '' && calcOp) {
+      // chain: compute first
+      const a = parseFloat(calcPrev), b = parseFloat(calcVal);
+      let res;
+      if (calcOp === '+') res = a + b;
+      else if (calcOp === '−') res = a - b;
+      else if (calcOp === '×') res = a * b;
+      else if (calcOp === '÷') res = b !== 0 ? a / b : 0;
+      calcPrev = (Number.isInteger(res) ? res : parseFloat(res.toFixed(6))).toString();
+      disp.textContent = calcPrev;
+    } else {
+      calcPrev = calcVal;
+    }
+  }
+  calcOp = k; calcFresh = true;
+}
+
+/* Init */
+generateGap();
+generateCont();
+generateShapes();
+generateFormula();
+</script>
+</body>
+</html>
